@@ -5,12 +5,15 @@ import Lenis from 'lenis'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
-/** Lenis smooth scrolling, driven by GSAP's ticker so ScrollTrigger stays in sync. */
+/** Lenis smooth scrolling for mouse and trackpad, driven by GSAP's ticker so ScrollTrigger stays in sync. */
 export function useSmoothScroll() {
   useGSAP(() => {
-    const mm = gsap.matchMedia()
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      const lenis = new Lenis({ anchors: true })
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (pointer: fine)', () => {
+      const lenis = new Lenis({
+        anchors: true,
+        // The page does not scroll while the intro plays.
+        virtualScroll: () => document.documentElement.dataset.intro !== 'play',
+      })
       const tick = (time: number) => lenis.raf(time * 1000)
 
       lenis.on('scroll', ScrollTrigger.update)

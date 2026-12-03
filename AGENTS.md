@@ -1,6 +1,6 @@
 # Panacea: agent instructions
 
-Website for PANACEA, a creative and technology collective. React, TypeScript, Vite and Tailwind CSS 4.
+Website for PANACEA, a creative and technology collective. Next.js (App Router), React, TypeScript and Tailwind CSS 4.
 Claude Code and Antigravity both work in this folder, so these rules apply to both.
 
 ## Required reading
@@ -34,14 +34,37 @@ Run lint and build before calling a change finished, then go through the "After 
 
 ## Where things go
 
-- Text and projects: `src/data/content.ts`, not hardcoded in components
-- Colors and font: the `@theme` block in `src/index.css`
-- Page sections: one file each in `src/components/`, composed in `src/App.tsx`
+- Text, founders, projects and services: `src/data/`, not hardcoded in components
+- Design tokens: the `@theme` block in `src/app/globals.css`. Fonts load in `src/app/layout.tsx`
+- Page sections: `src/components/`, composed in `src/app/page.tsx`
+- A founder's color: set `founderColor()` on a parent, then use `var(--founder)`
 
 ## Animation
 
 - Motion handles entrance and hover animations. GSAP with ScrollTrigger handles scroll-driven ones. Do not animate the same property of one element with both.
 - Use `useGSAP` with a `scope`, not `useEffect`, so animations clean up.
 - Lenis runs on GSAP's ticker in `src/hooks/useSmoothScroll.ts`. Do not create a second Lenis instance or animation loop. GSAP plugins are registered there too.
-- Every animation must respect reduced motion: `gsap.matchMedia()` for GSAP, the existing `MotionConfig` for Motion, `motion-safe:` for Tailwind.
-- `Work` is a pinned horizontal gallery on desktop and a vertical list on mobile. Check both when changing it.
+- Every animation must respect reduced motion: `gsap.matchMedia()` for GSAP, `MotionConfig reducedMotion="user"` for Motion, `motion-safe:` for Tailwind.
+- The 3D scene in `src/components/stage/` draws only on request. Write to `stage` in `state.ts`, then call `invalidateStage()`. Do not add a second canvas.
+- The intro (`src/components/intro/`) is a layer over the finished hero and must end on exactly the hero's resting state.
+- Cards swing through `Hanging` and `src/lib/pendulum.ts`. Add movement with `kick()`; they must always come to rest.
+- Sound is off until the visitor turns it on. The score is synthesized in `src/components/sound/score.ts`; trigger effects with `playCue()`. Do not add audio files without a license.
+- `public/stage/` and `public/founders/` are stills of the 3D figures. If the figures or the hero composition change, capture them again.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

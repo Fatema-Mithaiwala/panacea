@@ -1,6 +1,6 @@
 # Panacea
 
-An animated portfolio website built with React.
+The website of PANACEA, a creative and technology collective.
 
 ## Run it
 
@@ -9,16 +9,19 @@ npm install
 npm run dev
 ```
 
-`npm run build` creates the production site in `dist/`.
+`npm run build` creates the production site, and `npm start` serves it.
 
 ## Stack
 
-- React, TypeScript and Vite
+- Next.js, React and TypeScript
 - Tailwind CSS for styling
-- Motion for entrance and hover animations
+- Three.js and React Three Fiber for the three figures
+- Motion for interface animations
 - GSAP and ScrollTrigger for scroll-driven animations
 - Lenis for smooth scrolling
 
 ## Edit the content
 
-Text and projects live in `src/data/content.ts`. Colors and the font are set in `src/index.css`.
+All text, founders and projects live in `src/data/`. Everything there is placeholder content for now. Colors are set in `src/app/globals.css`.
+
+Before launch, set `indexable` to `true` in `src/data/site.ts` so search engines can list the site.

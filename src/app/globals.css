@@ -1,0 +1,110 @@
+@import 'tailwindcss';
+@import 'lenis/dist/lenis.css';
+
+/* Tokens from design.md. Change them there first. */
+@theme {
+  --color-black-basalt: #0b1013;
+  --color-obsidian: #1a1f24;
+  --color-glacier-mist: #2e3a40;
+  --color-bone: #e8f3f6;
+  --color-ice-blue: #9cc9e6;
+  --color-stone-gray: #8a9ba8;
+  --color-sand-touch: #d4c4a8;
+  --color-deep-black: #050708;
+  --color-frost-white: #f7fafc;
+  --color-steel-blue: #6f8795;
+  --color-muted-slate: #52616a;
+  --color-pale-ice: #d5eaf4;
+  --color-warm-graphite: #262a2c;
+  --color-success: #8fb8a0;
+  --color-warning: #d4b47a;
+  --color-error: #d98282;
+  --color-line-subtle: rgb(232 243 246 / 0.12);
+  --color-line-strong: rgb(232 243 246 / 0.24);
+
+  --font-display: var(--font-montserrat), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, monospace;
+
+  --text-hero: clamp(2.75rem, 6.4vw, 7rem);
+  --text-display: clamp(2.25rem, 5vw, 5rem);
+
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-black-basalt);
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-black-basalt font-sans text-bone antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ice-blue);
+    outline-offset: 4px;
+  }
+
+  ::selection {
+    background: var(--color-ice-blue);
+    color: var(--color-black-basalt);
+  }
+}
+
+@utility gutter {
+  padding-inline: max(6vw, calc((100vw - 1440px) / 2));
+}
+
+@utility button-base {
+  @apply inline-flex min-h-12 items-center justify-center rounded-full border px-6.5 py-3 font-display text-xs font-medium tracking-[0.15em] uppercase transition duration-250 motion-safe:hover:-translate-y-0.5;
+}
+
+@utility button-primary {
+  @apply button-base border-ice-blue bg-ice-blue text-black-basalt hover:border-bone hover:bg-bone;
+}
+
+@utility button-secondary {
+  @apply button-base border-line-strong text-bone hover:border-ice-blue hover:text-ice-blue;
+}
+
+/*
+  Intro. A script in <head> sets data-intro="play" before first paint, so the
+  finished page never flashes. Text stays in the page for screen readers.
+*/
+[data-intro='play'][data-intro-ready] {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+[data-intro-overlay] {
+  display: none;
+}
+
+[data-intro='play'] [data-intro-overlay] {
+  display: block;
+}
+
+/* If scripts fail to load, this reveals the page anyway. The intro cancels it on start. */
+[data-intro='play']:not([data-intro-ready]) :is([data-hero-reveal], [data-site-header]) {
+  animation: intro-failsafe 1s 6s both;
+}
+
+[data-intro='play']:not([data-intro-ready]) [data-intro-overlay] {
+  animation: intro-failsafe-hide 1s 6s both;
+}
+
+@keyframes intro-failsafe {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes intro-failsafe-hide {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

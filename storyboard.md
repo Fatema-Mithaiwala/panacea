@@ -1,6 +1,8 @@
 # PANACEA: storyboard and build plan
 
 **Status:** approved by the user on 2026-12-03. Build in the order of section 10, and stop for review after step 2.
+
+**Progress:** steps 1 and 2 are built and waiting for review. Profile pages are a first version. Sound was brought forward at the user's request and is built too. Page transitions and the rest of the home page are not built yet.
 Answers Stage 1 of `brief.md`. Visual rules come from `design.md`, engineering rules from `development.md`.
 
 ## 1. The idea: three lines, one knot
@@ -52,10 +54,10 @@ Rules:
 
 ## 3. Sound
 
-- Silent by default. A labelled "Sound off / Sound on" control sits in the header at all times.
+- Silent by default. A labelled "Sound off / Sound on" control sits in the bottom right corner at all times, on every page.
 - Turning it on mid-intro joins the score at that point. "Replay intro" plays it from the start.
 - The preference is remembered. After a reload, sound still waits for the first interaction, as browsers require.
-- The score and effects are composed and synthesized for the site, so there is nothing to license. Audio downloads only after sound is turned on.
+- The score and effects are composed for the site and played live by the browser, so there is nothing to license and no audio file. The player downloads only after sound is turned on.
 - Sound fades out when the tab is hidden.
 
 ## 4. Home page
