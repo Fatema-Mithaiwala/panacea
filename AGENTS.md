@@ -24,6 +24,10 @@ For work on pages, sections or content, also read:
 - Commit or push only when the user asks. Stage files by name, not with `git add -A`.
 - If a dev server is already running, use it instead of starting another.
 
+## Open tasks
+
+Tasks for a specific agent are in `handoff/`. Files listed in an open task belong to that agent until it is done.
+
 ## Commands
 
 - `npm run dev`: dev server
@@ -47,6 +51,8 @@ Run lint and build before calling a change finished, then go through the "After 
 - Every animation must respect reduced motion: `gsap.matchMedia()` for GSAP, `MotionConfig reducedMotion="user"` for Motion, `motion-safe:` for Tailwind.
 - The 3D scene in `src/components/stage/` draws only on request. Write to `stage` in `state.ts`, then call `invalidateStage()`. Do not add a second canvas.
 - The intro (`src/components/intro/`) is a layer over the finished hero and must end on exactly the hero's resting state.
+- The three lines in `Journey` and `Contact` are drawn by `src/lib/threads.ts`.
+- `Journey` is pinned and moves sideways on wide screens, and is a vertical list otherwise. Its media query and the `wide-motion` variant in `globals.css` must match. If something above it changes height, call `ScrollTrigger.refresh()`.
 - Cards swing through `Hanging` and `src/lib/pendulum.ts`. Add movement with `kick()`; they must always come to rest.
 - Sound is off until the visitor turns it on. The score is synthesized in `src/components/sound/score.ts`; trigger effects with `playCue()`. Do not add audio files without a license.
 - `public/stage/` and `public/founders/` are stills of the 3D figures. If the figures or the hero composition change, capture them again.

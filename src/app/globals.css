@@ -54,6 +54,9 @@
   }
 }
 
+/* Room and permission for the pinned, sideways version of a section. Matches the query in Journey.tsx. */
+@custom-variant wide-motion (@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference));
+
 @utility gutter {
   padding-inline: max(6vw, calc((100vw - 1440px) / 2));
 }

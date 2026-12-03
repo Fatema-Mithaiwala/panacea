@@ -2,7 +2,7 @@
 
 **Status:** approved by the user on 2026-12-03. Build in the order of section 10, and stop for review after step 2.
 
-**Progress:** steps 1 and 2 are built and waiting for review. Profile pages are a first version. Sound was brought forward at the user's request and is built too. Page transitions and the rest of the home page are not built yet.
+**Progress:** steps 1 and 2 are built and approved by the user, except the sound effects, which Antigravity is redoing (`handoff/sound.md`). Step 3, the rest of the home page, is built and waiting for review. Project pages and profile pages are first versions. Sharing, the full profiles and page transitions are not built yet.
 Answers Stage 1 of `brief.md`. Visual rules come from `design.md`, engineering rules from `development.md`.
 
 ## 1. The idea: three lines, one knot

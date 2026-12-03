@@ -5,6 +5,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { type CSSProperties, useRef, useState } from 'react'
 import { Hanging, type HangingHandle } from '@/components/Hanging'
+import { SectionHeading } from '@/components/SectionHeading'
 import { founders } from '@/data/founders'
 import { site } from '@/data/site'
 import { founderColor } from '@/lib/founderColor'
@@ -72,13 +73,8 @@ export function Minds() {
         />
       ))}
 
-      <div className="gutter relative grid gap-6 pt-20 pb-14 lg:grid-cols-12 lg:pt-32 lg:pb-20">
-        <h2 id="minds-title" className="font-display text-(length:--text-display) leading-[1.1] font-light tracking-[0.04em] text-balance lg:col-span-7">
-          {site.minds.title}
-        </h2>
-        <p className="max-w-md text-lg leading-relaxed text-stone-gray lg:col-span-4 lg:col-start-9 lg:self-end">
-          {site.minds.copy}
-        </p>
+      <div className="gutter relative pt-20 pb-14 lg:pt-32 lg:pb-20">
+        <SectionHeading id="minds-title" title={site.minds.title} copy={site.minds.copy} />
       </div>
 
       {/* The rail. Cards drop from behind it. */}
