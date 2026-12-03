@@ -43,7 +43,12 @@ export const site = {
 
   services: {
     title: 'What we do together',
-    copy: 'Three fields, each led by one of us. Most projects need all three.',
+    copy: 'Three fields, each led by one of us.',
+    finale: {
+      title: 'One creative force',
+      short: 'Together',
+      copy: 'Most projects need all three of us.',
+    },
   },
 
   works: {

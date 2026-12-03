@@ -2,6 +2,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   CatmullRomCurve3,
+  type Color,
   TubeGeometry,
   Vector3,
 } from 'three'
@@ -141,11 +142,15 @@ export function createCore(pose: Pose, scale: number) {
   return applyPose(build(positions, indices), pose)
 }
 
-/** Creative: ribbons that wind up the body and lift away from it. */
-export function createRibbons(pose: Pose) {
+/**
+ * Creative: ribbons that wind up the body and lift away from it.
+ * With `colors`, the ribbons take turns through them.
+ */
+export function createRibbons(pose: Pose, colors?: Color[]) {
   const positions: number[] = []
   const indices: number[] = []
-  const count = 17
+  const count = colors ? 18 : 17
+  const tint: number[] = []
   for (let n = 0; n < count; n++) {
     const base = (n / count) * Math.PI * 2
     const lift = 0.02 + 0.05 * ((n * 7) % 5) / 4
@@ -156,8 +161,14 @@ export function createRibbons(pose: Pose) {
       // One edge of each ribbon stands proud, so it catches light.
       return surface(y, angle, 1 + lift + v * 0.07)
     })
+    if (colors) {
+      const { r, g, b } = colors[n % colors.length]
+      while (tint.length < positions.length) tint.push(r, g, b)
+    }
   }
-  return applyPose(build(positions, indices), pose)
+  const geometry = build(positions, indices)
+  if (colors) geometry.setAttribute('color', new BufferAttribute(new Float32Array(tint), 3))
+  return applyPose(geometry, pose)
 }
 
 /** Technology: level slabs, a few of them shifted like misaligned data. */

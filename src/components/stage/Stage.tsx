@@ -2,19 +2,10 @@
 
 import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState } from 'react'
+import { canRunScene } from '@/lib/canRunScene'
 import { invalidateStage, stage } from './state'
 
 const Scene = dynamic(() => import('./Scene'), { ssr: false })
-
-function canRunScene() {
-  const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false
-  if (device.connection?.saveData) return false
-  if ((device.deviceMemory ?? 8) < 4 || device.hardwareConcurrency < 4) return false
-  const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true })
-  gl?.getExtension('WEBGL_lose_context')?.loseContext()
-  return gl !== null
-}
 
 /** The three figures. Starts as a still image and becomes live 3D where the device can handle it. */
 export function Stage() {

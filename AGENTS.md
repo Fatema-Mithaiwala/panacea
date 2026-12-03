@@ -49,10 +49,11 @@ Run lint and build before calling a change finished, then go through the "After 
 - Use `useGSAP` with a `scope`, not `useEffect`, so animations clean up.
 - Lenis runs on GSAP's ticker in `src/hooks/useSmoothScroll.ts`. Do not create a second Lenis instance or animation loop. GSAP plugins are registered there too.
 - Every animation must respect reduced motion: `gsap.matchMedia()` for GSAP, `MotionConfig reducedMotion="user"` for Motion, `motion-safe:` for Tailwind.
-- The 3D scene in `src/components/stage/` draws only on request. Write to `stage` in `state.ts`, then call `invalidateStage()`. Do not add a second canvas.
+- The 3D scene in `src/components/stage/` draws only on request. Write to `stage` in `state.ts`, then call `invalidateStage()`. The only other canvas is the sculpture in `src/components/services/`, which works the same way through `morph.ts`. Do not add more.
 - The intro (`src/components/intro/`) is a layer over the finished hero and must end on exactly the hero's resting state.
 - The three lines in `Journey` and `Contact` are drawn by `src/lib/threads.ts`.
 - `Journey` is pinned and moves sideways on wide screens, and is a vertical list otherwise. Its media query and the `wide-motion` variant in `globals.css` must match. If something above it changes height, call `ScrollTrigger.refresh()`.
+- `Services` is scroll-driven: progress 0 to 100 drives both the text timeline and the 3D, with shared timings in `morph.ts`. Its media query and the `sculpt` variant in `globals.css` must match. Stills of each step are in `public/services/`.
 - Cards swing through `Hanging` and `src/lib/pendulum.ts`. Add movement with `kick()`; they must always come to rest.
 - Sound is off until the visitor turns it on. The score is synthesized in `src/components/sound/score.ts`; trigger effects with `playCue()`. Do not add audio files without a license.
 - `public/stage/` and `public/founders/` are stills of the 3D figures. If the figures or the hero composition change, capture them again.

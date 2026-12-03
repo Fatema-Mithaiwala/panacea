@@ -57,6 +57,9 @@
 /* Room and permission for the pinned, sideways version of a section. Matches the query in Journey.tsx. */
 @custom-variant wide-motion (@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference));
 
+/* Room and permission for the scroll-driven sculpture in Services. Without it the same content is a plain list. */
+@custom-variant sculpt (@media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (scripting: enabled));
+
 @utility gutter {
   padding-inline: max(6vw, calc((100vw - 1440px) / 2));
 }

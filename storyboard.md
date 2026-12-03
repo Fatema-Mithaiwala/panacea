@@ -2,7 +2,7 @@
 
 **Status:** approved by the user on 2026-12-03. Build in the order of section 10, and stop for review after step 2.
 
-**Progress:** steps 1 and 2 are built and approved by the user, except the sound effects, which Antigravity is redoing (`handoff/sound.md`). Step 3, the rest of the home page, is built and waiting for review. Project pages and profile pages are first versions. Sharing, the full profiles and page transitions are not built yet.
+**Progress:** steps 1 and 2 are built and approved by the user, except the sound effects, which Antigravity is redoing (`handoff/sound.md`). Step 3, the rest of the home page, is built. The user is now reviewing and improving it one section at a time: Capabilities has been rebuilt and is waiting for review, and Works is suggested next. Project pages and profile pages are first versions. Sharing, the full profiles and page transitions are not built yet.
 Answers Stage 1 of `brief.md`. Visual rules come from `design.md`, engineering rules from `development.md`.
 
 ## 1. The idea: three lines, one knot
@@ -68,7 +68,7 @@ Navigation: Home, Minds, Works, Services, Journey, About. "Let's create" on the 
 |---|---|---|---|
 | 02 | **Hero** | Figures stand right of center in fog. Text holds the lower left. PANACEA is the heading, "Different minds. One extraordinary vision." sits below it. | Three depths of pointer and scroll parallax. The scroll cue is a short line that drops and pulls taut. |
 | 03 | **Meet the minds** | Three large cards hang from the top edge of the section at three different heights. No grid, no boxes. | The swing, described below. |
-| 04 | **Capabilities** | Three pillar names set very large, one per row, full width. One row is open at a time and shows its services. | The open row's line draws across the page in its founder's color. |
+| 04 | **Capabilities** | One sculpture fills a held screen. Services sit around it, tied to it by thin lines, with the pillar name below. | Scrolling crumbles the figure into particles and rebuilds it: ribbons, then strata, then arcs, then one whole figure woven from ribbons in all three founder colors. |
 | 05 | **Selected works** | Three projects as large, offset editorial spreads. The other five are a typographic index with image previews. | Covers open from a thin horizontal slit. Slow image parallax inside a fixed frame. |
 | 06 | **How we collaborate** | Five steps on one pinned horizontal path on desktop, a vertical path on mobile. | The three lines weave: apart at Discover, braided by Deliver. |
 | 07 | **About** | One long statement at display size, then story, mission, vision and values in a narrow column. | Words brighten as they are read, carried over from the current site. |
@@ -124,7 +124,7 @@ Pacing: the hero, minds and process sections are the loud moments. Capabilities,
 | Next.js | Add, replaces Vite |
 | Motion, GSAP | Keep. Motion for UI and hover, GSAP for the intro timeline and scroll scenes |
 | Lenis | Keep for pointer devices only. Native scrolling on touch |
-| Three.js and React Three Fiber | Add for one lazy-loaded scene: the three figures |
+| Three.js and React Three Fiber | Add for two lazy-loaded scenes: the three figures in the hero, and the sculpture in Capabilities |
 | Drei, physics, post-processing, Rive, Lottie | Not added. Depth comes from fog and layered blur |
 
 **One 3D scene, shared by the intro and hero.** It loads after the page is readable, caps pixel density, and stops rendering off screen. Phones with limited power, missing WebGL and reduced motion get still images of the same figures.
