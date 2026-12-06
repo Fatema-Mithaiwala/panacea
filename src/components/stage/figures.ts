@@ -150,16 +150,18 @@ export function createRibbons(pose: Pose, colors?: Color[]) {
   const positions: number[] = []
   const indices: number[] = []
   const count = colors ? 18 : 17
+  const step = (Math.PI * 2) / count
   const tint: number[] = []
   for (let n = 0; n < count; n++) {
-    const base = (n / count) * Math.PI * 2
-    const lift = 0.02 + 0.05 * ((n * 7) % 5) / 4
-    addGrid(positions, indices, 150, 5, (u, v) => {
+    const base = n * step
+    const lift = 0.02 + (0.035 * ((n * 7) % 5)) / 4
+    addGrid(positions, indices, 180, 7, (u, v) => {
       const y = BOTTOM + (TOP - BOTTOM) * u
-      const width = ((Math.PI * 2) / count) * (0.62 + 0.2 * Math.sin(u * 7 + n * 1.7))
-      const angle = base + u * 2.1 + 0.2 * Math.sin(u * 8 + n * 0.6) + (v - 0.5) * width
+      // Keep width and wave bounded relative to `step` so adjacent ribbons never intersect.
+      const width = step * (0.56 + 0.12 * Math.sin(u * 5 + base * 2))
+      const angle = base + u * 2.1 + 0.14 * Math.sin(u * 6 + base) + (v - 0.5) * width
       // One edge of each ribbon stands proud, so it catches light.
-      return surface(y, angle, 1 + lift + v * 0.07)
+      return surface(y, angle, 1 + lift + v * 0.055)
     })
     if (colors) {
       const { r, g, b } = colors[n % colors.length]
@@ -186,9 +188,9 @@ export function createStrata(pose: Pose) {
       const [x, , z] = surface(middle, angle, scale)
       return [x + shift, y, z]
     }
-    addGrid(positions, indices, 1, 72, (u, v) => at(low + (high - low) * u, v * Math.PI * 2, 1))
-    addGrid(positions, indices, 1, 72, (u, v) => at(high, v * Math.PI * 2, 1 - u))
-    addGrid(positions, indices, 1, 72, (u, v) => at(low, v * Math.PI * 2, u))
+    addGrid(positions, indices, 1, 96, (u, v) => at(low + (high - low) * u, v * Math.PI * 2, 1))
+    addGrid(positions, indices, 1, 96, (u, v) => at(high, v * Math.PI * 2, 1 - u))
+    addGrid(positions, indices, 1, 96, (u, v) => at(low, v * Math.PI * 2, u))
   }
   return applyPose(build(positions, indices), pose)
 }
@@ -230,7 +232,7 @@ export function createArcs(pose: Pose) {
       for (let i = 0; i <= steps; i++) add(i, 1)
       for (let i = steps - 1; i > 0; i--) add(i, -1)
       const curve = new CatmullRomCurve3(points, true, 'centripetal')
-      loops.push(new TubeGeometry(curve, 170, 0.024, 6, true))
+      loops.push(new TubeGeometry(curve, 180, 0.024, 12, true))
     }
   }
   const merged = mergeGeometries(loops)

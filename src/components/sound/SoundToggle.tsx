@@ -88,12 +88,13 @@ export function SoundToggle() {
       ref={button}
       type="button"
       data-sound-toggle
+      aria-pressed={on}
       onClick={() => {
         savePreference(!on)
         if (on) stop()
         else void start()
       }}
-      className="fixed right-[6vw] bottom-5 z-60 flex min-h-11 items-center gap-3 rounded-full border border-line-strong bg-black-basalt px-4 text-xs font-medium transition-colors hover:border-ice-blue hover:text-ice-blue"
+      className="fixed right-[6vw] bottom-5 z-60 flex min-h-11 min-w-11 items-center justify-center gap-3 rounded-full border border-line-strong bg-black-basalt px-0 text-xs font-medium transition-colors hover:border-ice-blue hover:text-ice-blue sm:px-4"
     >
       {/* The three founder lines: level when silent, raised when playing */}
       <span aria-hidden className="flex h-3.5 items-center gap-0.75">
@@ -104,7 +105,7 @@ export function SoundToggle() {
           />
         ))}
       </span>
-      {on ? 'Sound on' : 'Sound off'}
+      <span className="sr-only sm:not-sr-only">{on ? 'Sound on' : 'Sound off'}</span>
     </button>
   )
 }

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { ViewTransition } from 'react'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { getFounder } from '@/data/founders'
@@ -30,12 +31,15 @@ export default async function ProjectPage({ params }: Props) {
         <div className="gutter pt-32 lg:pt-44">
           <h1 className="font-display text-(length:--text-hero) leading-none font-light tracking-[0.1em]">{project.title}</h1>
           <p className="mt-5 text-lg text-stone-gray">
-            {project.category}, {project.year}. Concept project.
+            {project.category}, {project.year}.{project.concept && ' Concept project.'}
           </p>
         </div>
-        <div className="relative mt-12 aspect-4/3 lg:mt-16 lg:aspect-video">
-          <Image src={project.coverImage} alt="" fill priority sizes="100vw" className="object-cover" />
-        </div>
+        {/* The same cover the visitor clicked in the gallery, grown to full width */}
+        <ViewTransition name={`cover-${project.slug}`} share="cover" default="none">
+          <div className="relative mt-12 aspect-4/3 overflow-hidden lg:mt-16 lg:aspect-video">
+            <Image src={project.coverImage} alt="" fill priority sizes="100vw" className="object-cover" />
+          </div>
+        </ViewTransition>
         <div className="gutter grid gap-12 py-16 lg:grid-cols-12 lg:py-28">
           <p className="font-display text-2xl leading-snug font-light text-balance lg:col-span-7 lg:text-4xl">{project.description}</p>
           <dl className="grid content-start gap-7 lg:col-span-4 lg:col-start-9">

@@ -54,11 +54,8 @@
   }
 }
 
-/* Room and permission for the pinned, sideways version of a section. Matches the query in Journey.tsx. */
-@custom-variant wide-motion (@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference));
-
-/* Room and permission for the scroll-driven sculpture in Services. Without it the same content is a plain list. */
-@custom-variant sculpt (@media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (scripting: enabled));
+/* Room and permission for the scroll-driven versions of Services, Works and Journey. Without it the same content is a plain list. */
+@custom-variant staged (@media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (scripting: enabled));
 
 @utility gutter {
   padding-inline: max(6vw, calc((100vw - 1440px) / 2));
@@ -74,6 +71,27 @@
 
 @utility button-secondary {
   @apply button-base border-line-strong text-bone hover:border-ice-blue hover:text-ice-blue;
+}
+
+/* A gallery cover growing into its project page, and back. */
+::view-transition-group(.cover) {
+  animation-duration: 750ms;
+  animation-timing-function: var(--ease-standard);
+  z-index: 1;
+}
+
+::view-transition-old(.cover),
+::view-transition-new(.cover) {
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 /*
@@ -100,6 +118,18 @@
 
 [data-intro='play']:not([data-intro-ready]) [data-intro-overlay] {
   animation: intro-failsafe-hide 1s 6s both;
+}
+
+/* Journey: a ring that grows and fades around the step the light rests on */
+@keyframes journey-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
 }
 
 @keyframes intro-failsafe {

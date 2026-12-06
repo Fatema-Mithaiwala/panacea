@@ -29,7 +29,7 @@ export function createDissolveMaterial(surface: string, edge: string, options: {
     uDissolve: { value: 0 },
     uEdge: { value: new Color(edge) },
   }
-  const material = new MeshStandardMaterial({ color: surface, side: 2, ...options })
+  const material = new MeshStandardMaterial({ color: surface, side: 2, alphaToCoverage: true, ...options })
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader = shader.vertexShader
@@ -47,15 +47,19 @@ export function createDissolveMaterial(surface: string, edge: string, options: {
       .replace(
         '#include <clipping_planes_fragment>',
         `#include <clipping_planes_fragment>
-        float grain = noise(vBody * 4.5) * 0.65 + noise(vBody * 14.0) * 0.35;
-        float left = grain - (uDissolve * 1.1 - 0.05);
-        if (uDissolve > 0.0 && left < 0.0) discard;`,
+        float grain = noise(vBody * 6.5) * 0.65 + noise(vBody * 18.0) * 0.35;
+        float left = grain - (uDissolve * 1.12 - 0.06);
+        float dissolveEdge = max(fwidth(left), 0.004);
+        if (uDissolve > 0.0) {
+          if (left < -dissolveEdge) discard;
+          diffuseColor.a *= smoothstep(-dissolveEdge, dissolveEdge, left);
+        }`,
       )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-        float burning = (1.0 - smoothstep(0.0, 0.07, left)) * step(0.001, uDissolve);
-        totalEmissiveRadiance += uEdge * burning * 1.4;`,
+        float burning = (1.0 - smoothstep(0.0, 0.065, max(left, 0.0))) * smoothstep(0.0, 0.03, uDissolve);
+        totalEmissiveRadiance += uEdge * burning * 1.35;`,
       )
   }
   return { material, uniforms }
@@ -72,7 +76,7 @@ export function createParticleMaterial(pixelRatio: number) {
       uLeg: { value: 0 },
       uFrom: { value: new Color() },
       uTo: { value: new Color() },
-      uSize: { value: 36 * pixelRatio },
+      uSize: { value: 32 * pixelRatio },
     },
     vertexShader: /* glsl */ `
       attribute vec3 second;
@@ -124,7 +128,7 @@ export function createParticleMaterial(pixelRatio: number) {
 
       void main() {
         float d = length(gl_PointCoord - 0.5);
-        float disc = 1.0 - smoothstep(0.3, 0.5, d);
+        float disc = 1.0 - smoothstep(0.32, 0.5, d);
         float shown = smoothstep(0.0, 0.12, uMix) * (1.0 - smoothstep(0.86, 1.0, uMix));
         if (disc * shown < 0.01) discard;
         gl_FragColor = vec4(vColor, disc * shown);

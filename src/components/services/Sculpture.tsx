@@ -72,10 +72,10 @@ function drive(parts: Parts, p: number, shells: (Mesh | null)[], cloud: { visibl
 
   // Each figure crumbles as its particles lift off, and the next sets as they land.
   parts.materials.forEach(({ uniforms }, i) => {
-    uniforms.uDissolve.value = i === leg ? smoothstep(mix, 0, 0.45) : i === leg + 1 ? 1 - smoothstep(mix, 0.6, 1) : 1
+    uniforms.uDissolve.value = i === leg ? smoothstep(mix, 0, 0.44) : i === leg + 1 ? 1 - smoothstep(mix, 0.52, 0.9) : 1
     shells[i]!.visible = uniforms.uDissolve.value < 1
   })
-  parts.coreMaterial.uniforms.uDissolve.value = smoothstep(mix, 0.05, 0.45) * (1 - smoothstep(mix, 0.6, 0.95))
+  parts.coreMaterial.uniforms.uDissolve.value = smoothstep(mix, 0.05, 0.42) * (1 - smoothstep(mix, 0.55, 0.88))
 
   const u = parts.particles.uniforms
   u.uMix.value = mix
@@ -169,7 +169,7 @@ export default function Sculpture({ onReady, onLost }: { onReady: () => void; on
     requestShapes(small ? 11000 : 30000, request.signal)
       .then((data) => {
         if (request.signal.aborted) return
-        built = buildParts(data, Math.min(window.devicePixelRatio, 1.5))
+        built = buildParts(data, Math.min(window.devicePixelRatio, 2))
         setParts(built)
       })
       // The still images are already showing. Keep them.
@@ -191,7 +191,7 @@ export default function Sculpture({ onReady, onLost }: { onReady: () => void; on
   return (
     <Canvas
       frameloop="demand"
-      dpr={[1, 1.5]}
+      dpr={[1, 2]}
       camera={{ fov: 30, near: 0.1, far: 30, position: [0, 0, 11] }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', onLost, { once: true })}

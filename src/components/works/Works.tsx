@@ -5,148 +5,230 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useRef, useState } from 'react'
+import { useRef, useState, ViewTransition } from 'react'
 import { SectionHeading } from '@/components/SectionHeading'
+import { founders, getFounder } from '@/data/founders'
 import { projects } from '@/data/projects'
 import { site } from '@/data/site'
+import { founderColor } from '@/lib/founderColor'
+import { measureRoom, placeCover, type Room, STOPS, walk } from './gallery'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
-const features = projects.slice(0, 3)
-const index = projects.slice(3)
+const captionClass =
+  'staged:absolute staged:inset-x-(--edge) staged:top-[62svh] staged:lg:right-auto staged:lg:top-[53%] staged:lg:w-[25vw] staged:lg:max-w-100 staged:lg:-translate-y-1/2'
+const titleClass = 'font-display text-[clamp(1.75rem,2.7vw,3.25rem)] leading-[1.15] font-light'
+const frameClass =
+  'relative aspect-4/3 border-6 border-obsidian bg-deep-black outline outline-line-strong staged:absolute staged:top-0 staged:left-0 staged:w-(--cover) staged:opacity-0 staged:will-change-transform lg:border-8'
 
-// Image column, then text column, for each of the three spreads.
-const spreads = [
-  ['lg:col-span-8 lg:col-start-1', 'lg:col-span-3 lg:col-start-10 lg:self-end'],
-  ['lg:col-span-7 lg:col-start-6', 'lg:col-span-4 lg:col-start-1 lg:row-start-1 lg:self-center'],
-  ['lg:col-span-8 lg:col-start-2', 'lg:col-span-3 lg:col-start-10 lg:self-start lg:pt-10'],
-]
+/** The thread a cover hangs from, in its maker's color. */
+const threadClass =
+  'absolute bottom-full mb-1.5 hidden h-[60svh] will-change-[opacity] lg:mb-2 w-0.5 -translate-x-1/2 bg-(--founder) opacity-(--light) staged:block'
+const glowClass =
+  'absolute -inset-[35%] -z-10 hidden will-change-[opacity] bg-[radial-gradient(closest-side,var(--founder),transparent)] opacity-(--glow) staged:block'
+const shadeClass =
+  'pointer-events-none absolute -inset-2 hidden will-change-[opacity] bg-deep-black opacity-[calc((1-var(--light))*0.88)] staged:block'
 
+/**
+ * Work the founders made separately, hung in one gallery. Scrolling walks the
+ * visitor through it. With reduced motion it is a plain list in the same order.
+ */
 export function Works() {
-  const root = useRef<HTMLElement>(null)
-  const preview = useRef<HTMLDivElement>(null)
-  const [shown, setShown] = useState<number | null>(null)
-  const [loaded, setLoaded] = useState(false)
+  const runway = useRef<HTMLDivElement>(null)
+  const screen = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(0)
 
   useGSAP(
     () => {
-      const mm = gsap.matchMedia()
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.utils.toArray<HTMLElement>('[data-cover]').forEach((cover) => {
-          // Opens from a thin slit, like a shutter.
-          gsap.from(cover, {
-            clipPath: 'inset(49% 0% 49% 0%)',
-            duration: 1.3,
-            ease: 'power4.inOut',
-            scrollTrigger: { trigger: cover, start: 'top 78%', once: true },
+      gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-height: 560px)', () => {
+        const covers = gsap.utils.toArray<HTMLElement>('[data-cover]')
+        const captions = gsap.utils.toArray<HTMLElement>('[data-caption]')
+        const view = screen.current!
+        const state = { position: 0, pointer: 0 }
+        let room: Room
+        let shown = -1
+
+        const render = () => {
+          const camera = walk(state.position)
+          covers.forEach((cover, i) => {
+            const place = placeCover(room, i - camera, state.pointer)
+            cover.style.visibility = place ? 'visible' : 'hidden'
+            if (!place) return
+            const x = place.x - room.coverWidth / 2
+            const y = place.y - room.coverWidth * 0.375
+            cover.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${place.scale.toFixed(4)})`
+            cover.style.opacity = place.opacity.toFixed(3)
+            cover.style.setProperty('--light', place.light.toFixed(3))
+            cover.style.setProperty('--glow', (place.light ** 3 * 0.22).toFixed(3))
           })
-          gsap.fromTo(
-            cover.querySelector('img'),
-            { yPercent: -6 },
-            {
-              yPercent: 6,
-              ease: 'none',
-              scrollTrigger: { trigger: cover, start: 'top bottom', end: 'bottom top', scrub: true },
-            },
-          )
-        })
-      })
-      mm.add('(hover: hover) and (pointer: fine)', () => {
-        const x = gsap.quickTo(preview.current, 'x', { duration: 0.5, ease: 'power3.out' })
-        const y = gsap.quickTo(preview.current, 'y', { duration: 0.5, ease: 'power3.out' })
-        const list = root.current!.querySelector('[data-index]')!
-        const move = (event: Event) => {
-          const { clientX, clientY } = event as PointerEvent
-          x(Math.min(clientX + 36, window.innerWidth - 380))
-          y(Math.min(Math.max(clientY - 130, 80), window.innerHeight - 290))
+          captions.forEach((caption, i) => {
+            const away = i - camera
+            const seen = 1 - gsap.utils.clamp(0, 1, (Math.abs(away) - 0.12) / 0.26)
+            caption.style.opacity = seen.toFixed(3)
+            caption.style.transform = `translateY(${(away * 60).toFixed(1)}px)`
+          })
+          const now = Math.round(camera)
+          if (now !== shown) {
+            shown = now
+            setActive(now)
+          }
         }
-        list.addEventListener('pointermove', move)
-        return () => list.removeEventListener('pointermove', move)
+
+        const measure = () => {
+          room = measureRoom(view.clientWidth, view.clientHeight, covers[0].offsetWidth, captions[0].offsetLeft)
+          render()
+        }
+        const observer = new ResizeObserver(measure)
+        measure()
+        observer.observe(view)
+
+        gsap.to(state, {
+          position: STOPS - 1,
+          ease: 'none',
+          onUpdate: render,
+          scrollTrigger: { trigger: runway.current, start: 'top top', end: 'bottom bottom', scrub: 0.5 },
+        })
+
+        const lean = gsap.quickTo(state, 'pointer', { duration: 0.8, ease: 'power3.out', onUpdate: render })
+        const move = (event: PointerEvent) => {
+          if (event.pointerType === 'mouse') lean((event.clientX / window.innerWidth) * 2 - 1)
+        }
+        view.addEventListener('pointermove', move)
+
+        return () => {
+          observer.disconnect()
+          view.removeEventListener('pointermove', move)
+          // Only what was set here. React owns the stacking order.
+          for (const node of [...covers, ...captions]) {
+            for (const name of ['visibility', 'transform', 'opacity', '--light', '--glow']) node.style.removeProperty(name)
+          }
+        }
       })
     },
-    { scope: root },
+    { scope: runway },
   )
 
+  const goTo = (stop: number) => {
+    const box = runway.current!.getBoundingClientRect()
+    const travel = box.height - window.innerHeight
+    window.scrollTo({ top: window.scrollY + box.top + (travel * stop) / (STOPS - 1), behavior: 'smooth' })
+  }
+
+  // Tabbing to a project that is further along walks there.
+  const onFocus = (stop: number) => () => {
+    if (active !== stop && runway.current!.offsetHeight > window.innerHeight * 5) goTo(stop)
+  }
+  const reach = (stop: number) => (active === stop ? '' : 'staged:pointer-events-none')
+
   return (
-    <section ref={root} id="works" aria-labelledby="works-title" className="overflow-x-clip py-20 lg:py-36">
+    <section id="works" aria-labelledby="works-title" className="bg-deep-black pt-20 lg:pt-36">
       <div className="gutter">
         <SectionHeading id="works-title" title={site.works.title} copy={site.works.copy} />
-
-        <div className="mt-14 grid gap-20 lg:mt-24 lg:gap-36">
-          {features.map((project, i) => (
-            <article key={project.id} className="group relative grid gap-6 lg:grid-cols-12 lg:gap-x-8">
-              <div data-cover className={`relative aspect-4/3 overflow-hidden lg:aspect-3/2 ${spreads[i][0]}`}>
-                <Image
-                  src={project.coverImage}
-                  alt=""
-                  fill
-                  sizes="(max-width: 1024px) 88vw, 60vw"
-                  className="scale-115 object-cover transition-[scale] duration-1000 ease-standard motion-safe:group-hover:scale-120"
-                />
-              </div>
-              <div className={spreads[i][1]}>
-                <h3 className="font-display text-3xl font-light tracking-[0.08em] lg:text-4xl">
-                  <Link
-                    href={`/work/${project.slug}`}
-                    className="transition-colors duration-350 group-hover:text-ice-blue after:absolute after:inset-0"
-                  >
-                    {project.title}
-                  </Link>
-                </h3>
-                <p className="mt-2 text-stone-gray">
-                  {project.category}, {project.year}
-                </p>
-                <p className="mt-5 leading-relaxed lg:text-lg">{project.description}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <h3 className="mt-24 text-lg text-stone-gray lg:mt-40">{site.works.more}</h3>
       </div>
 
-      <ul data-index className="mt-6 border-t border-line-subtle" onPointerEnter={() => setLoaded(true)} onPointerLeave={() => setShown(null)}>
-        {index.map((project, i) => (
-          <li key={project.id} className="border-b border-line-subtle">
-            <Link
-              href={`/work/${project.slug}`}
-              onPointerEnter={(e) => e.pointerType === 'mouse' && setShown(i)}
-              className="group gutter flex items-center gap-5 py-5 -outline-offset-4 lg:py-7"
-            >
-              <span className="relative aspect-4/3 w-24 shrink-0 overflow-hidden [@media(hover:hover)]:lg:hidden">
-                <Image src={project.coverImage} alt="" fill sizes="96px" className="object-cover" />
-              </span>
-              <span className="flex flex-1 flex-col gap-1 lg:flex-row lg:items-baseline lg:justify-between lg:gap-8">
-                <span className="font-display text-xl font-light tracking-[0.08em] transition duration-350 ease-standard group-hover:text-ice-blue lg:text-4xl motion-safe:lg:group-hover:translate-x-4">
-                  {project.title}
-                </span>
-                <span className="text-sm text-stone-gray lg:text-base">
-                  {project.category}, {project.year}
-                </span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div ref={runway} className="mt-12 staged:mt-4 staged:h-[660svh]">
+        <div
+          ref={screen}
+          className="px-(--edge) [--cover:min(80vw,46svh)] [--edge:max(6vw,calc(50vw-720px))] lg:[--cover:min(45vw,46rem,80svh)] staged:sticky staged:top-0 staged:h-svh staged:overflow-hidden staged:px-0"
+        >
+          <ol className="grid gap-16 pb-20 staged:block staged:p-0">
+            {projects.map((project, i) => {
+              const makers = project.contributors.map((slug) => getFounder(slug)!)
+              return (
+                <li
+                  key={project.id}
+                  style={founderColor(makers[0].color)}
+                  onFocus={onFocus(i)}
+                  className="grid items-center gap-6 sm:grid-cols-2 sm:gap-10 staged:contents"
+                >
+                  <div data-cover style={{ zIndex: STOPS - i }} className={`${frameClass} ${reach(i)}`}>
+                    <span aria-hidden className={glowClass} />
+                    <span aria-hidden className={`${threadClass} left-1/2`} />
+                    {/* The title is the real link. This one is for the mouse. */}
+                    <Link href={`/work/${project.slug}`} tabIndex={-1} aria-hidden className="block size-full">
+                      <ViewTransition name={`cover-${project.slug}`} share="cover" default="none">
+                        <span className="relative block size-full overflow-hidden">
+                          <Image src={project.coverImage} alt="" fill sizes="(max-width: 1023px) 80vw, 44vw" className="object-cover" />
+                        </span>
+                      </ViewTransition>
+                    </Link>
+                    <span aria-hidden className={shadeClass} />
+                  </div>
+                  <div data-caption style={{ zIndex: STOPS + 1 }} className={`${captionClass} ${i > 0 ? 'staged:opacity-0' : ''} ${reach(i)}`}>
+                    <h3 className={`${titleClass} tracking-[0.08em]`}>
+                      <Link href={`/work/${project.slug}`} className="transition-colors duration-350 hover:text-(--founder)">
+                        {project.title}
+                      </Link>
+                    </h3>
+                    <p className="mt-2 text-stone-gray">
+                      {project.category}, {project.year}
+                    </p>
+                    <p className="mt-4 leading-relaxed lg:text-lg">{project.description}</p>
+                    <p className="mt-4 text-sm text-stone-gray">
+                      By{' '}
+                      {makers.map((maker, n) => (
+                        <span key={maker.id}>
+                          {n > 0 && ', '}
+                          <Link
+                            href={`/people/${maker.slug}`}
+                            style={founderColor(maker.color)}
+                            className="inline-block py-2 text-(--founder) underline underline-offset-4"
+                          >
+                            {maker.name}
+                          </Link>
+                        </span>
+                      ))}
+                      {project.concept && '. Concept project.'}
+                    </p>
+                  </div>
+                </li>
+              )
+            })}
 
-      {/* Follows the pointer over the list. Touch screens get the small images in the rows instead. */}
-      <div
-        ref={preview}
-        aria-hidden
-        className={`pointer-events-none fixed top-0 left-0 z-30 hidden aspect-4/3 w-85 overflow-hidden transition-opacity duration-350 [@media(hover:hover)]:lg:block ${shown === null ? 'opacity-0' : 'opacity-100'}`}
-      >
-        {loaded &&
-          index.map((project, i) => (
-            <Image
-              key={project.id}
-              src={project.coverImage}
-              alt=""
-              fill
-              sizes="340px"
-              loading="eager"
-              className={`object-cover transition-[clip-path] duration-650 ease-standard motion-reduce:transition-none ${shown === i ? 'z-10 [clip-path:inset(0)]' : '[clip-path:inset(50%_0)]'}`}
-            />
-          ))}
+            <li
+              style={founderColor('bone')}
+              onFocus={onFocus(STOPS - 1)}
+              className="grid items-center gap-6 sm:grid-cols-2 sm:gap-10 staged:contents"
+            >
+              <div data-cover aria-hidden style={{ zIndex: 0 }} className={`${frameClass} pointer-events-none`}>
+                <span className={glowClass} />
+                {founders.map((founder, k) => (
+                  <span key={founder.id} style={{ ...founderColor(founder.color), left: `${25 + k * 25}%` }} className={threadClass} />
+                ))}
+                <span className="block size-full bg-[radial-gradient(90%_110%_at_50%_0%,var(--color-glacier-mist),var(--color-black-basalt)_75%)]" />
+                <span className={shadeClass} />
+              </div>
+              <div data-caption style={{ zIndex: STOPS + 1 }} className={`${captionClass} staged:opacity-0 ${reach(STOPS - 1)}`}>
+                <h3 className={`${titleClass} text-balance`}>{site.works.finale.title}</h3>
+                <p className="mt-4 leading-relaxed lg:text-lg">{site.works.finale.copy}</p>
+                <Link href={site.cta.href} className="button-primary mt-6">
+                  {site.cta.label}
+                </Link>
+              </div>
+            </li>
+          </ol>
+
+          {/* One tick per frame, in its maker's color */}
+          <nav aria-label="Projects" className="absolute right-24 bottom-4 left-(--edge) z-20 hidden staged:block lg:right-auto lg:bottom-10 lg:w-[25vw] lg:max-w-100">
+            <ol className="flex gap-1.5">
+              {[...projects.map((p) => ({ title: p.title, color: getFounder(p.contributors[0])!.color })), { title: site.works.finale.title, color: 'bone' as const }].map(
+                (stop, i) => (
+                  <li key={stop.title} style={founderColor(stop.color)} className="flex-1">
+                    <button
+                      type="button"
+                      aria-label={stop.title}
+                      aria-current={active === i ? 'step' : undefined}
+                      onClick={() => goTo(i)}
+                      className="group flex h-11 w-full items-center"
+                    >
+                      <span className="block h-0.5 w-full bg-(--founder) opacity-30 transition-opacity duration-350 group-hover:opacity-100 group-aria-[current]:opacity-100" />
+                    </button>
+                  </li>
+                ),
+              )}
+            </ol>
+          </nav>
+        </div>
       </div>
     </section>
   )

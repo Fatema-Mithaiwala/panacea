@@ -33,9 +33,9 @@ const steps: { short: string; color: FounderColor }[] = [
 const titleClass =
   'font-display text-[clamp(1.75rem,4.6vw,4.75rem)] leading-[1.1] font-light tracking-[0.02em] text-balance'
 const panelClass =
-  'relative grid items-center gap-8 py-12 sm:grid-cols-2 sculpt:absolute sculpt:inset-0 sculpt:block sculpt:py-0'
+  'relative grid items-center gap-8 py-12 sm:grid-cols-2 staged:absolute staged:inset-0 staged:block staged:py-0'
 const captionClass =
-  'sculpt:absolute sculpt:inset-x-0 sculpt:bottom-20 sculpt:px-[6vw] sculpt:lg:bottom-[7svh] sculpt:lg:text-center'
+  'staged:absolute staged:inset-x-0 staged:bottom-20 staged:px-[6vw] staged:lg:bottom-[7svh] staged:lg:text-center'
 
 /**
  * One sculpture that is rebuilt for each field as the visitor scrolls. With
@@ -126,9 +126,9 @@ export function Services() {
         <SectionHeading id="services-title" title={site.services.title} copy={site.services.copy} />
       </div>
 
-      <div ref={runway} className="mt-8 sculpt:h-[500svh]">
-        <div className="px-[6vw] sculpt:sticky sculpt:px-0 sculpt:top-0 sculpt:h-svh sculpt:overflow-hidden">
-          <div aria-hidden className="absolute inset-0 hidden sculpt:block">
+      <div ref={runway} className="mt-8 staged:h-[500svh]">
+        <div className="px-[6vw] staged:sticky staged:px-0 staged:top-0 staged:h-svh staged:overflow-hidden">
+          <div aria-hidden className="absolute inset-0 hidden staged:block">
             {steps.map((step, i) => (
               <div
                 key={step.short}
@@ -175,17 +175,17 @@ export function Services() {
                 style={founderColor(lead.color)}
                 // Tabbing to a link in a hidden step brings that step into view.
                 onFocus={() => active !== i && runway.current!.offsetHeight > window.innerHeight * 4 && goTo(i)}
-                className={`${panelClass} ${i > 0 ? 'sculpt:opacity-0' : ''} ${active === i ? '' : 'sculpt:pointer-events-none'}`}
+                className={`${panelClass} ${i > 0 ? 'staged:opacity-0' : ''} ${active === i ? '' : 'staged:pointer-events-none'}`}
               >
-                <img src={`/services/${i + 1}.webp`} alt="" loading="lazy" className="aspect-square w-full sculpt:hidden" />
+                <img src={`/services/${i + 1}.webp`} alt="" loading="lazy" className="aspect-square w-full staged:hidden" />
                 <div data-caption className={captionClass}>
                   <h3 className={`${titleClass} text-(--founder)`}>{pillar.title}</h3>
-                  <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2 sculpt:lg:hidden">
+                  <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2 staged:lg:hidden">
                     {pillar.services.map((service) => (
                       <li key={service}>{service}</li>
                     ))}
                   </ul>
-                  <p className="mt-5 text-stone-gray sculpt:lg:mt-3">
+                  <p className="mt-5 text-stone-gray staged:lg:mt-3">
                     Led by{' '}
                     <Link href={`/people/${lead.slug}`} className="inline-block py-2 text-(--founder) underline underline-offset-4">
                       {lead.name}
@@ -194,7 +194,7 @@ export function Services() {
                 </div>
 
                 {/* Wide screens: the same services, placed around the figure and tied to it */}
-                <ul className="hidden sculpt:lg:block">
+                <ul className="hidden staged:lg:block">
                   {pillar.services.map((service, n) => {
                     const left = n % 2 === 0
                     const { row, edge } = rows[Math.floor(n / 2)]
@@ -224,9 +224,9 @@ export function Services() {
           <div
             data-panel
             onFocus={() => active !== 3 && runway.current!.offsetHeight > window.innerHeight * 4 && goTo(3)}
-            className={`${panelClass} sculpt:opacity-0 ${active === 3 ? '' : 'sculpt:pointer-events-none'}`}
+            className={`${panelClass} staged:opacity-0 ${active === 3 ? '' : 'staged:pointer-events-none'}`}
           >
-            <img src="/services/4.webp" alt="" loading="lazy" className="aspect-square w-full sculpt:hidden" />
+            <img src="/services/4.webp" alt="" loading="lazy" className="aspect-square w-full staged:hidden" />
             <div data-caption className={captionClass}>
               <h3 className={titleClass}>{site.services.finale.title}</h3>
               <p className="mt-3 text-lg">{site.services.finale.copy}</p>
@@ -236,7 +236,7 @@ export function Services() {
             </div>
           </div>
 
-          <ol className="gutter absolute inset-x-0 top-17 hidden grid-cols-4 gap-3 sculpt:grid lg:top-20 lg:gap-8">
+          <ol className="gutter absolute inset-x-0 top-17 hidden grid-cols-4 gap-3 staged:grid lg:top-20 lg:gap-8">
             {steps.map((step, i) => (
               <li key={step.short} style={founderColor(step.color)}>
                 <button

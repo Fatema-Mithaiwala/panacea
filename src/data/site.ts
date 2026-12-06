@@ -47,25 +47,28 @@ export const site = {
     finale: {
       title: 'One creative force',
       short: 'Together',
-      copy: 'Most projects need all three of us.',
+      copy: 'Three crafts, now working as one team.',
     },
   },
 
   works: {
     title: 'Selected works',
-    copy: 'Concept projects, made to show how we think and what we can build.',
-    more: 'More concepts',
+    copy: 'Made apart, before we were PANACEA. Hung together, because they belong in one room.',
+    finale: {
+      title: 'This frame is empty.',
+      copy: 'It is waiting for the first project the three of us make together. It could be yours.',
+    },
   },
 
   journey: {
     title: 'How we collaborate',
-    copy: 'We start with three separate views of your project and finish with one.',
+    copy: 'Five steps, from the first conversation to launch.',
     steps: [
-      { title: 'Discover', text: 'Understand the challenge and the requirements.' },
-      { title: 'Imagine', text: 'Explore possibilities and choose a creative direction.' },
-      { title: 'Design', text: 'Turn the concept into a thoughtful experience.' },
-      { title: 'Build', text: 'Develop the technology and bring the vision to life.' },
-      { title: 'Deliver', text: 'Test, refine and launch the final experience.' },
+      { title: 'Discover', text: 'All three of us listen first, until the problem is clear.' },
+      { title: 'Imagine', text: 'We each sketch a different answer, then compare.' },
+      { title: 'Design', text: 'We choose one idea and give it an exact form.' },
+      { title: 'Build', text: 'We make it piece by piece, and show you as we go.' },
+      { title: 'Deliver', text: 'We test it, finish it and switch it on.' },
     ],
   },
 

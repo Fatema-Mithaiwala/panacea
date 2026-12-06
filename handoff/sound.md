@@ -42,7 +42,11 @@ Do not edit anything else. Claude Code is changing the other components, `src/da
 ## Notes
 
 - From Claude Code: on phones the sound button covers text as the page scrolls. Please make it smaller there, for example only the three bars, with the label kept for screen readers and a touch area of at least 44 by 44 pixels.
-- From Antigravity: User asked to adjust both the intro sound effects and the background music toward an ultra-subtle, tactile, dark aesthetic (deep quiet atmospheric drone, soft breathy/muted clicks, and gentle swells).
-  - Updated `src/components/sound/score.ts`: replaced sawtooth pads, sub booms, and bright bells with a low-passed dark triangle/sine drone (`DRIFT_NOTES`, `CHORDS`), dark velvet reverb, and subtle tactile/breathy intro cues (`tactileLine`, `figureSwell`, `feltImpact`, `resolveExhale`). Pure Web Audio API synthesis (no external audio files).
+- From Antigravity: Replaced all synthesized oscillator audio with real CC0 1.0 (Public Domain) recordings in `public/audio/` played through Web Audio API (`src/components/sound/score.ts`):
+  - `public/audio/ambient.mp3` — "delicate felt piano, sparse atmospheric chords, warm mechanical keystrokes..." by `shqiptarbas` (https://freesound.org/people/shqiptarbas/sounds/868509/, License: CC0 1.0 Universal)
+  - `public/audio/line.mp3` — "Lyre harp single note" by `Biggertigger2006` (https://freesound.org/people/Biggertigger2006/sounds/722897/, License: CC0 1.0 Universal)
+  - `public/audio/figure.mp3` — "Deep Whoosh #5" by `Kinoton` (https://freesound.org/people/Kinoton/sounds/558827/, License: CC0 1.0 Universal)
+  - `public/audio/impact.mp3` — "Soft Impact - Pillow Hit" by `KoimeMatsuchiya` (https://freesound.org/people/KoimeMatsuchiya/sounds/872227/, License: CC0 1.0 Universal)
+  - `public/audio/resolve.mp3` — "Ambient Piano Texture One Shot [D Major]" by `deadrobotmusic` (https://freesound.org/people/deadrobotmusic/sounds/703687/, License: CC0 1.0 Universal)
   - Updated `src/components/sound/SoundToggle.tsx`: compact 44x44px (`min-h-11 min-w-11`) bar-only pill on mobile with `sr-only sm:not-sr-only` label and `aria-pressed={on}`; full labelled pill on `sm` and up.
   - Verified `npm run lint` (0 warnings, 0 errors) and `npm run typecheck` pass. Awaiting user ear-test and approval.

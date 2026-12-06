@@ -50,13 +50,13 @@ export const founders: Founder[] = [
     tools: ['Figma', 'Illustrator', 'Photoshop', 'After Effects'],
     experienceSummary: '8 years in design',
     experience: [
-      { period: '2023 to now', title: 'Creative Director, PANACEA', detail: 'Leads design and art direction.' },
-      { period: '2019 to 2023', title: 'Senior Product Designer', detail: 'Placeholder role. Replace with a real one.' },
+      { period: '2026 to now', title: 'Creative Director, PANACEA', detail: 'Leads design and art direction.' },
+      { period: '2019 to 2026', title: 'Senior Product Designer', detail: 'Placeholder role. Replace with a real one.' },
       { period: '2015 to 2019', title: 'Visual Designer', detail: 'Placeholder role. Replace with a real one.' },
     ],
     achievements: ['Add an award or milestone', 'Add a talk, feature or publication'],
     socialLinks: { email: 'sophia@example.com' },
-    projects: ['aurora', 'atelier', 'evermoment', 'velora'],
+    projects: ['aurora', 'atelier', 'velora'],
   },
   {
     id: 'founder-02',
@@ -74,13 +74,13 @@ export const founders: Founder[] = [
     tools: ['TypeScript', 'Python', 'PostgreSQL', 'AWS'],
     experienceSummary: '9 years in engineering',
     experience: [
-      { period: '2023 to now', title: 'Technology Director, PANACEA', detail: 'Leads architecture and engineering.' },
-      { period: '2018 to 2023', title: 'Senior Data Engineer', detail: 'Placeholder role. Replace with a real one.' },
+      { period: '2026 to now', title: 'Technology Director, PANACEA', detail: 'Leads architecture and engineering.' },
+      { period: '2018 to 2026', title: 'Senior Data Engineer', detail: 'Placeholder role. Replace with a real one.' },
       { period: '2014 to 2018', title: 'Backend Developer', detail: 'Placeholder role. Replace with a real one.' },
     ],
     achievements: ['Add a certification or milestone', 'Add an open source project or talk'],
     socialLinks: { email: 'alex@example.com' },
-    projects: ['nexflow', 'dataform', 'orbit', 'aurora'],
+    projects: ['nexflow', 'orbit', 'dataform'],
   },
   {
     id: 'founder-03',
@@ -98,13 +98,13 @@ export const founders: Founder[] = [
     tools: ['Notion', 'Linear', 'HubSpot', 'Miro'],
     experienceSummary: '7 years in client work',
     experience: [
-      { period: '2023 to now', title: 'Client Relations, PANACEA', detail: 'Leads discovery, planning and delivery.' },
-      { period: '2020 to 2023', title: 'Account Manager', detail: 'Placeholder role. Replace with a real one.' },
+      { period: '2026 to now', title: 'Client Relations, PANACEA', detail: 'Leads discovery, planning and delivery.' },
+      { period: '2020 to 2026', title: 'Account Manager', detail: 'Placeholder role. Replace with a real one.' },
       { period: '2016 to 2020', title: 'Project Coordinator', detail: 'Placeholder role. Replace with a real one.' },
     ],
     achievements: ['Add a milestone or certification', 'Add a community or business achievement'],
     socialLinks: { email: 'jordan@example.com' },
-    projects: ['monarch', 'evermoment', 'nexflow', 'orbit'],
+    projects: ['monarch', 'evermoment'],
   },
 ]
 
