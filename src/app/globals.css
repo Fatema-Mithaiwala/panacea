@@ -55,14 +55,19 @@
 }
 
 /* Room and permission for the scroll-driven versions of Services, Works and Journey. Without it the same content is a plain list. */
+/* Small phones, where a full-screen section has little height. Matches SHORT in gallery.ts. */
+@custom-variant short (@media (max-width: 1023px) and (max-height: 780px));
+/* Upright screens, where the hero figure stands above the text. Matches `portrait` in stage/Scene.tsx. */
+@custom-variant upright (@media (max-aspect-ratio: 9/10));
 @custom-variant staged (@media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (scripting: enabled));
 
 @utility gutter {
   padding-inline: max(6vw, calc((100vw - 1440px) / 2));
 }
 
+/* Slim on phones. The ::after keeps the area a finger can hit at 48px. */
 @utility button-base {
-  @apply inline-flex min-h-12 items-center justify-center rounded-full border px-6.5 py-3 font-display text-xs font-medium tracking-[0.15em] uppercase transition duration-250 motion-safe:hover:-translate-y-0.5;
+  @apply relative inline-flex min-h-10 items-center justify-center rounded-full border px-4 py-2 font-display text-xs font-medium tracking-[0.08em] whitespace-nowrap after:absolute after:-inset-1 after:rounded-full max-[389px]:px-3 max-[389px]:tracking-[0.04em] max-[359px]:px-2.5 max-[359px]:tracking-normal sm:px-5 lg:min-h-12 lg:px-6.5 lg:py-3 lg:tracking-[0.15em] uppercase transition duration-250 motion-safe:hover:-translate-y-0.5;
 }
 
 @utility button-primary {
@@ -112,7 +117,7 @@
 }
 
 /* If scripts fail to load, this reveals the page anyway. The intro cancels it on start. */
-[data-intro='play']:not([data-intro-ready]) :is([data-hero-reveal], [data-site-header]) {
+[data-intro='play']:not([data-intro-ready]) :is([data-hero-reveal], [data-hero-name], [data-site-header]) {
   animation: intro-failsafe 1s 6s both;
 }
 

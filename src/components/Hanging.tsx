@@ -106,7 +106,7 @@ export function Hanging({ ref, config, lineLength, interactive = false, children
 
   return (
     <div ref={arm} className="flex origin-top flex-col items-center perspective-distant">
-      <span aria-hidden className="w-0.5 bg-(--founder)" style={{ height: lineLength }} />
+      <span aria-hidden className="w-0.5 bg-(--accent)" style={{ height: lineLength }} />
       <span aria-hidden className="relative z-10 -mb-3 h-6 w-2.5 rounded-full border-2 border-steel-blue bg-black-basalt" />
       <div ref={card} className="w-full origin-top">
         {children}

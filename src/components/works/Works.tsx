@@ -7,30 +7,31 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRef, useState, ViewTransition } from 'react'
 import { SectionHeading } from '@/components/SectionHeading'
-import { founders, getFounder } from '@/data/founders'
+import { getLayer, layers } from '@/data/layers'
 import { projects } from '@/data/projects'
 import { site } from '@/data/site'
-import { founderColor } from '@/lib/founderColor'
+import { accentColor } from '@/lib/accentColor'
+import { followPointer } from '@/lib/pointer'
 import { measureRoom, placeCover, type Room, STOPS, walk } from './gallery'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const captionClass =
-  'staged:absolute staged:inset-x-(--edge) staged:top-[62svh] staged:lg:right-auto staged:lg:top-[53%] staged:lg:w-[25vw] staged:lg:max-w-100 staged:lg:-translate-y-1/2'
-const titleClass = 'font-display text-[clamp(1.75rem,2.7vw,3.25rem)] leading-[1.15] font-light'
+  'staged:absolute staged:inset-x-(--edge) staged:top-[53svh] staged:max-lg:bottom-16 staged:max-lg:flex staged:max-lg:max-h-[27rem] staged:max-lg:flex-col staged:max-lg:items-center staged:max-lg:justify-center staged:max-lg:text-center staged:lg:right-auto staged:lg:top-[53%] staged:lg:w-[25vw] staged:lg:max-w-100 staged:lg:-translate-y-1/2'
+const titleClass = 'font-display text-[clamp(1.75rem,2.7vw,3.25rem)] short:text-[1.375rem] leading-[1.15] font-light'
 const frameClass =
   'relative aspect-4/3 border-6 border-obsidian bg-deep-black outline outline-line-strong staged:absolute staged:top-0 staged:left-0 staged:w-(--cover) staged:opacity-0 staged:will-change-transform lg:border-8'
 
-/** The thread a cover hangs from, in its maker's color. */
+/** The thread a cover hangs from, in its layer's color. */
 const threadClass =
-  'absolute bottom-full mb-1.5 hidden h-[60svh] will-change-[opacity] lg:mb-2 w-0.5 -translate-x-1/2 bg-(--founder) opacity-(--light) staged:block'
+  'absolute bottom-full mb-1.5 hidden h-[60svh] will-change-[opacity] lg:mb-2 w-0.5 -translate-x-1/2 bg-(--accent) opacity-(--light) staged:block'
 const glowClass =
-  'absolute -inset-[35%] -z-10 hidden will-change-[opacity] bg-[radial-gradient(closest-side,var(--founder),transparent)] opacity-(--glow) staged:block'
+  'absolute -inset-[35%] -z-10 hidden will-change-[opacity] bg-[radial-gradient(closest-side,var(--accent),transparent)] opacity-(--glow) staged:block'
 const shadeClass =
   'pointer-events-none absolute -inset-2 hidden will-change-[opacity] bg-deep-black opacity-[calc((1-var(--light))*0.88)] staged:block'
 
 /**
- * Work the founders made separately, hung in one gallery. Scrolling walks the
+ * Projects from the resume, hung in one gallery. Scrolling walks the
  * visitor through it. With reduced motion it is a plain list in the same order.
  */
 export function Works() {
@@ -90,14 +91,11 @@ export function Works() {
         })
 
         const lean = gsap.quickTo(state, 'pointer', { duration: 0.8, ease: 'power3.out', onUpdate: render })
-        const move = (event: PointerEvent) => {
-          if (event.pointerType === 'mouse') lean((event.clientX / window.innerWidth) * 2 - 1)
-        }
-        view.addEventListener('pointermove', move)
+        const unfollow = followPointer((x) => lean(x), view)
 
         return () => {
           observer.disconnect()
-          view.removeEventListener('pointermove', move)
+          unfollow()
           // Only what was set here. React owns the stacking order.
           for (const node of [...covers, ...captions]) {
             for (const name of ['visibility', 'transform', 'opacity', '--light', '--glow']) node.style.removeProperty(name)
@@ -121,23 +119,21 @@ export function Works() {
   const reach = (stop: number) => (active === stop ? '' : 'staged:pointer-events-none')
 
   return (
-    <section id="works" aria-labelledby="works-title" className="bg-deep-black pt-20 lg:pt-36">
+    <section id="projects" aria-labelledby="projects-title" className="bg-deep-black pt-20 lg:pt-36">
       <div className="gutter">
-        <SectionHeading id="works-title" title={site.works.title} copy={site.works.copy} />
+        <SectionHeading id="projects-title" title={site.works.title} copy={site.works.copy} />
       </div>
 
       <div ref={runway} className="mt-12 staged:mt-4 staged:h-[660svh]">
         <div
           ref={screen}
-          className="px-(--edge) [--cover:min(80vw,46svh)] [--edge:max(6vw,calc(50vw-720px))] lg:[--cover:min(45vw,46rem,80svh)] staged:sticky staged:top-0 staged:h-svh staged:overflow-hidden staged:px-0"
+          className="px-(--edge) [--cover:min(80vw,40svh)] [--edge:max(6vw,calc(50vw-720px))] lg:[--cover:min(45vw,46rem,80svh)] staged:sticky staged:top-0 staged:h-svh staged:overflow-hidden staged:px-0"
         >
           <ol className="grid gap-16 pb-20 staged:block staged:p-0">
-            {projects.map((project, i) => {
-              const makers = project.contributors.map((slug) => getFounder(slug)!)
-              return (
+            {projects.map((project, i) => (
                 <li
-                  key={project.id}
-                  style={founderColor(makers[0].color)}
+                  key={project.slug}
+                  style={accentColor(getLayer(project.layer).color)}
                   onFocus={onFocus(i)}
                   className="grid items-center gap-6 sm:grid-cols-2 sm:gap-10 staged:contents"
                 >
@@ -155,45 +151,39 @@ export function Works() {
                     <span aria-hidden className={shadeClass} />
                   </div>
                   <div data-caption style={{ zIndex: STOPS + 1 }} className={`${captionClass} ${i > 0 ? 'staged:opacity-0' : ''} ${reach(i)}`}>
-                    <h3 className={`${titleClass} tracking-[0.08em]`}>
-                      <Link href={`/work/${project.slug}`} className="transition-colors duration-350 hover:text-(--founder)">
+                    <h3 className={`${titleClass} tracking-[0.02em] text-balance`}>
+                      <Link href={`/work/${project.slug}`} className="transition-colors duration-350 hover:text-(--accent)">
                         {project.title}
+                        <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.25" className="ml-2 inline size-4 text-(--accent) lg:hidden">
+                          <path d="M5 15 15 5M6.5 5H15v8.5" />
+                        </svg>
                       </Link>
                     </h3>
-                    <p className="mt-2 text-stone-gray">
-                      {project.category}, {project.year}
+                    <p className="mt-2 text-stone-gray max-lg:text-sm">
+                      <span>{[project.role, project.company].filter(Boolean).join(', ')}</span>
+                      <span className="block">{project.period}</span>
                     </p>
-                    <p className="mt-4 leading-relaxed lg:text-lg">{project.description}</p>
-                    <p className="mt-4 text-sm text-stone-gray">
-                      By{' '}
-                      {makers.map((maker, n) => (
-                        <span key={maker.id}>
-                          {n > 0 && ', '}
-                          <Link
-                            href={`/people/${maker.slug}`}
-                            style={founderColor(maker.color)}
-                            className="inline-block py-2 text-(--founder) underline underline-offset-4"
-                          >
-                            {maker.name}
-                          </Link>
-                        </span>
+                    <p className="mt-4 max-w-md leading-relaxed text-balance short:mt-3 short:text-[0.9375rem] lg:text-lg">{project.description}</p>
+                    {/* Phones have room here, and no second column to look at */}
+                    <ul className="mt-4 space-y-1 text-[0.9375rem] text-(--accent) short:mt-3 lg:hidden [@media(max-height:699px)]:hidden">
+                      {project.facts.map((fact) => (
+                        <li key={fact}>{fact}</li>
                       ))}
-                      {project.concept && '. Concept project.'}
-                    </p>
+                    </ul>
+                    <p className="mt-4 text-sm leading-relaxed text-stone-gray max-lg:max-w-md max-lg:text-[0.8125rem] max-lg:text-balance short:mt-3 [@media(max-height:619px)]:hidden">{project.technologies.join(', ')}</p>
                   </div>
                 </li>
-              )
-            })}
+            ))}
 
             <li
-              style={founderColor('bone')}
+              style={accentColor('bone')}
               onFocus={onFocus(STOPS - 1)}
               className="grid items-center gap-6 sm:grid-cols-2 sm:gap-10 staged:contents"
             >
               <div data-cover aria-hidden style={{ zIndex: 0 }} className={`${frameClass} pointer-events-none`}>
                 <span className={glowClass} />
-                {founders.map((founder, k) => (
-                  <span key={founder.id} style={{ ...founderColor(founder.color), left: `${25 + k * 25}%` }} className={threadClass} />
+                {layers.map((layer, k) => (
+                  <span key={layer.id} style={{ ...accentColor(layer.color), left: `${25 + k * 25}%` }} className={threadClass} />
                 ))}
                 <span className="block size-full bg-[radial-gradient(90%_110%_at_50%_0%,var(--color-glacier-mist),var(--color-black-basalt)_75%)]" />
                 <span className={shadeClass} />
@@ -208,12 +198,12 @@ export function Works() {
             </li>
           </ol>
 
-          {/* One tick per frame, in its maker's color */}
-          <nav aria-label="Projects" className="absolute right-24 bottom-4 left-(--edge) z-20 hidden staged:block lg:right-auto lg:bottom-10 lg:w-[25vw] lg:max-w-100">
+          {/* One tick per frame, in its layer's color */}
+          <nav aria-label="Projects" className="absolute right-24 bottom-4 left-(--edge) sm:right-44 z-20 hidden staged:block lg:right-auto lg:bottom-10 lg:w-[25vw] lg:max-w-100">
             <ol className="flex gap-1.5">
-              {[...projects.map((p) => ({ title: p.title, color: getFounder(p.contributors[0])!.color })), { title: site.works.finale.title, color: 'bone' as const }].map(
+              {[...projects.map((p) => ({ title: p.title, color: getLayer(p.layer).color })), { title: site.works.finale.title, color: 'bone' as const }].map(
                 (stop, i) => (
-                  <li key={stop.title} style={founderColor(stop.color)} className="flex-1">
+                  <li key={stop.title} style={accentColor(stop.color)} className="flex-1">
                     <button
                       type="button"
                       aria-label={stop.title}
@@ -221,7 +211,7 @@ export function Works() {
                       onClick={() => goTo(i)}
                       className="group flex h-11 w-full items-center"
                     >
-                      <span className="block h-0.5 w-full bg-(--founder) opacity-30 transition-opacity duration-350 group-hover:opacity-100 group-aria-[current]:opacity-100" />
+                      <span className="block h-0.5 w-full bg-(--accent) opacity-30 transition-opacity duration-350 group-hover:opacity-100 group-aria-[current]:opacity-100" />
                     </button>
                   </li>
                 ),

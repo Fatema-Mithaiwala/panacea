@@ -143,7 +143,7 @@ export function createCore(pose: Pose, scale: number) {
 }
 
 /**
- * Creative: ribbons that wind up the body and lift away from it.
+ * Frontend: ribbons that wind up the body and lift away from it.
  * With `colors`, the ribbons take turns through them.
  */
 export function createRibbons(pose: Pose, colors?: Color[]) {
@@ -173,7 +173,7 @@ export function createRibbons(pose: Pose, colors?: Color[]) {
   return applyPose(geometry, pose)
 }
 
-/** Technology: level slabs, a few of them shifted like misaligned data. */
+/** Backend: level slabs, a few of them shifted like misaligned data. */
 export function createStrata(pose: Pose) {
   const positions: number[] = []
   const indices: number[] = []
@@ -195,7 +195,7 @@ export function createStrata(pose: Pose) {
   return applyPose(build(positions, indices), pose)
 }
 
-/** Client relations: outlines of the body nested inside each other, like ripples meeting. */
+/** Data: outlines of the body nested inside each other, like ripples meeting. */
 export function createArcs(pose: Pose) {
   const loops: BufferGeometry[] = []
   const levels = 19

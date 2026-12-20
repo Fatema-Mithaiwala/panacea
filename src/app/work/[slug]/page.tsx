@@ -5,9 +5,9 @@ import { notFound } from 'next/navigation'
 import { ViewTransition } from 'react'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
-import { getFounder } from '@/data/founders'
+import { getLayer } from '@/data/layers'
 import { getProject, projects } from '@/data/projects'
-import { founderColor } from '@/lib/founderColor'
+import { accentColor } from '@/lib/accentColor'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -25,13 +25,13 @@ export default async function ProjectPage({ params }: Props) {
   const next = projects[(projects.indexOf(project) + 1) % projects.length]
 
   return (
-    <>
+    <div style={accentColor(getLayer(project.layer).color)}>
       <Header />
       <main>
         <div className="gutter pt-32 lg:pt-44">
-          <h1 className="font-display text-(length:--text-hero) leading-none font-light tracking-[0.1em]">{project.title}</h1>
+          <h1 className="font-display max-w-6xl text-(length:--text-display) leading-[1.08] font-light tracking-[0.02em] text-balance">{project.title}</h1>
           <p className="mt-5 text-lg text-stone-gray">
-            {project.category}, {project.year}.{project.concept && ' Concept project.'}
+            {project.role}{project.company && ` at ${project.company}`}, {project.period}
           </p>
         </div>
         {/* The same cover the visitor clicked in the gallery, grown to full width */}
@@ -40,43 +40,36 @@ export default async function ProjectPage({ params }: Props) {
             <Image src={project.coverImage} alt="" fill priority sizes="100vw" className="object-cover" />
           </div>
         </ViewTransition>
+        {!project.coverIsReal && <p className="gutter mt-4 text-sm text-stone-gray">The cover is an illustration, not a screenshot of the product.</p>}
         <div className="gutter grid gap-12 py-16 lg:grid-cols-12 lg:py-28">
-          <p className="font-display text-2xl leading-snug font-light text-balance lg:col-span-7 lg:text-4xl">{project.description}</p>
-          <dl className="grid content-start gap-7 lg:col-span-4 lg:col-start-9">
-            <div>
-              <dt className="text-stone-gray">Services</dt>
-              <dd className="mt-1.5">{project.services.join(', ')}</dd>
-            </div>
-            <div>
-              <dt className="text-stone-gray">Technology</dt>
-              <dd className="mt-1.5">{project.technologies.join(', ')}</dd>
-            </div>
-            <div>
-              <dt className="text-stone-gray">Made by</dt>
-              {project.contributors.map((slug) => {
-                const founder = getFounder(slug)
-                return (
-                  founder && (
-                    <dd key={slug} style={founderColor(founder.color)} className="mt-1.5">
-                      <Link href={`/people/${slug}`} className="inline-block py-1 text-(--founder) underline underline-offset-4">
-                        {founder.name}
-                      </Link>
-                      <span className="text-stone-gray">, {founder.discipline.toLowerCase()}</span>
-                    </dd>
-                  )
-                )
-              })}
-            </div>
-          </dl>
+          <div className="lg:col-span-7">
+            <p className="font-display text-2xl leading-snug font-light text-balance lg:text-4xl">{project.description}</p>
+            <h2 className="mt-12 text-(--accent)">What I did</h2>
+            <ul className="mt-4 max-w-2xl divide-y divide-line-subtle border-y border-line-subtle text-lg leading-relaxed">
+              {project.highlights.map((highlight) => (
+                <li key={highlight} className="py-4">
+                  {highlight}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="lg:col-span-4 lg:col-start-9">
+            <h2 className="text-(--accent)">Built with</h2>
+            <ul className="mt-4 space-y-2 text-lg">
+              {project.technologies.map((technology) => (
+                <li key={technology}>{technology}</li>
+              ))}
+            </ul>
+          </div>
         </div>
         <Link href={`/work/${next.slug}`} className="group gutter block border-t border-line-subtle py-12 -outline-offset-4 lg:py-20">
           <span className="text-stone-gray">Next project</span>
-          <span className="mt-3 block font-display text-(length:--text-display) leading-none font-light tracking-[0.08em] transition-colors duration-350 group-hover:text-ice-blue">
+          <span className="mt-3 block font-display text-(length:--text-display) leading-[1.1] font-light tracking-[0.02em] text-balance transition-colors duration-350 group-hover:text-ice-blue">
             {next.title}
           </span>
         </Link>
       </main>
       <Footer />
-    </>
+    </div>
   )
 }

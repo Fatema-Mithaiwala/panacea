@@ -6,8 +6,9 @@ import { Hero } from '@/components/Hero'
 import { Intro } from '@/components/intro/Intro'
 import { ReplayIntro } from '@/components/intro/ReplayIntro'
 import { Journey } from '@/components/journey/Journey'
-import { Minds } from '@/components/minds/Minds'
-import { Services } from '@/components/services/Services'
+import { ExperienceRecords } from '@/components/portfolio/ExperienceRecords'
+import { SkillIndex } from '@/components/portfolio/SkillIndex'
+import { Skills } from '@/components/skills/Skills'
 import { Works } from '@/components/works/Works'
 
 export default function Home() {
@@ -17,11 +18,12 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
-        <Minds />
-        <Services />
+        <About />
+        <Skills />
+        <SkillIndex />
         <Works />
         <Journey />
-        <About />
+        <ExperienceRecords />
         <Contact />
       </main>
       <Footer>

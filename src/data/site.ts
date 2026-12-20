@@ -1,98 +1,103 @@
-// Edit this file to change site-wide text. All contact details are placeholders.
+// Site copy for Fatema Mithaiwala's portfolio. Facts come from the resume PDF in public/resume/.
 export const site = {
-  name: 'PANACEA',
+  /** Stands in for the name in the header, so the name itself appears once, in the hero. */
+  monogram: 'FM',
+  fullName: 'Fatema Mithaiwala',
+  role: 'Full-Stack Developer',
+  location: 'Dahod, Gujarat, India',
+  email: 'ezzeyfatema@gmail.com',
+  resume: { href: '/resume/Fatema-Mithaiwala-Resume.pdf', label: 'Download resume' },
   description:
-    'PANACEA is a creative and technology collective. Three minds, three perspectives, one creative force.',
-  brandStatement: 'Creativity · Collaboration · Innovation',
-  email: 'hello@example.com',
+    'Fatema Mithaiwala is a full-stack and frontend developer who builds enterprise CRM/ERP systems and role-based web applications with React.js, Next.js, TypeScript, Node.js and PostgreSQL.',
+  availability: 'Open to full-stack and frontend roles',
 
-  /** Set to true at launch, once the dummy content is replaced. Until then search engines are told to stay away. */
-  indexable: false,
+  /** Whether search engines may list the site. */
+  indexable: true,
 
   nav: [
-    { label: 'Home', href: '/' },
-    { label: 'Minds', href: '/#minds' },
-    { label: 'Works', href: '/#works' },
-    { label: 'Services', href: '/#services' },
-    { label: 'Journey', href: '/#journey' },
     { label: 'About', href: '/#about' },
+    { label: 'Skills', href: '/#skills' },
+    { label: 'Projects', href: '/#projects' },
+    { label: 'Experience', href: '/#experience' },
   ],
-  cta: { label: 'Let’s create', href: '/#contact' },
+  cta: { label: 'Contact', href: '/#contact' },
 
-  // Placeholders. Point these at the real profiles.
   social: [
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/' },
-    { label: 'Instagram', href: 'https://www.instagram.com/' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/fatema-mithaiwala-41a665269', about: 'Work history' },
+    { label: 'GitHub', href: 'https://github.com/Fatema-Mithaiwala', about: 'Code' },
   ],
 
   intro: {
-    lines: ['Three minds.', 'Three perspectives.', 'One creative force.'],
+    wordmark: 'HELLO',
+    enter: 'Click or tap to enter',
+    /** One per light on the figure. Read on from the greeting; the name in the hero completes the last one. */
+    lines: ['I build interfaces', 'and the systems behind them.', 'My name is'],
   },
 
   hero: {
-    statement: 'Different minds.\nOne extraordinary vision.',
-    copy: 'We bring creative thinking, thoughtful design and powerful technology together to transform ideas into meaningful experiences.',
-    primary: { label: 'Explore our world', href: '#services' },
-    secondary: { label: 'Meet the minds', href: '#minds' },
+    line: { lead: 'Full-stack developer.', action: 'I build', seen: 'what you see', joint: 'and', unseen: 'what you don’t.' },
+    secondary: { label: 'See projects', href: '#projects' },
   },
 
-  minds: {
-    title: 'Meet the three minds',
-    copy: 'Each of us has our own craft and our own portfolio. Pick a card to see the work behind it.',
+  about: {
+    title: 'About me',
+    statement: 'Good software is teamwork.',
+    /** What I am like to work with, in plain words. */
+    traits: [
+      { name: 'Team player', text: 'I work side by side with other developers every day.' },
+      { name: 'Creative', text: 'I look for a fresh way to show ordinary things.' },
+      { name: 'Imaginative', text: 'I picture how it should feel before I build it.' },
+      { name: 'Careful', text: 'I test what I build and welcome a second pair of eyes.' },
+      { name: 'Always learning', text: 'Diploma, degree, job: I keep adding to what I know.' },
+    ],
+    facts: [
+      { label: 'Based in', value: 'Dahod, Gujarat' },
+      { label: 'Working at', value: 'PixelPetals' },
+      { label: 'Studied at', value: 'CHARUSAT' },
+    ],
   },
 
-  services: {
-    title: 'What we do together',
-    copy: 'Three fields, each led by one of us.',
+  skills: {
+    title: 'What I work with',
+    copy: 'Scroll through the stack. One person, rebuilt for each layer of the stack.',
     finale: {
-      title: 'One creative force',
-      short: 'Together',
-      copy: 'Three crafts, now working as one team.',
+      title: 'All three, together',
+      short: 'Full stack',
+      copy: 'Version-controlled with Git, tested with Postman, Swagger and end-to-end tests, and code reviewed.',
     },
+    index: 'The full list',
   },
 
   works: {
-    title: 'Selected works',
-    copy: 'Made apart, before we were PANACEA. Hung together, because they belong in one room.',
+    title: 'Projects',
+    copy: 'Business platforms, a marketplace and interactive websites.',
     finale: {
-      title: 'This frame is empty.',
-      copy: 'It is waiting for the first project the three of us make together. It could be yours.',
+      title: 'The next one could be yours.',
+      copy: 'I am open to full-stack and frontend roles.',
     },
   },
 
   journey: {
-    title: 'How we collaborate',
-    copy: 'Five steps, from the first conversation to launch.',
+    title: 'How I got here',
+    copy: 'From a diploma in Dahod to enterprise software.',
     steps: [
-      { title: 'Discover', text: 'All three of us listen first, until the problem is clear.' },
-      { title: 'Imagine', text: 'We each sketch a different answer, then compare.' },
-      { title: 'Design', text: 'We choose one idea and give it an exact form.' },
-      { title: 'Build', text: 'We make it piece by piece, and show you as we go.' },
-      { title: 'Deliver', text: 'We test it, finish it and switch it on.' },
-    ],
-  },
-
-  about: {
-    title: 'About PANACEA',
-    statement:
-      'Different perspectives create better possibilities. PANACEA brings together creativity, engineering and human connection.',
-    story:
-      'We believe exceptional work happens when different minds collaborate towards one shared vision. So a designer, an engineer and a client lead decided to stop handing work to each other and start making it together.',
-    philosophy:
-      'All three of us are in the room from the first conversation. The person who designs it, the person who builds it and the person you call all know why every decision was made.',
-    mission: 'To turn ideas into experiences that are beautiful, dependable and useful to the people they are made for.',
-    vision: 'A studio where creativity and technology are never separate departments.',
-    values: [
-      { title: 'Curiosity', text: 'We ask one more question before we answer.' },
-      { title: 'Craft', text: 'We finish the parts nobody will notice.' },
-      { title: 'Candor', text: 'We tell you early when something will not work.' },
+      { mark: '2019', title: 'Diploma', text: 'Computer Science Engineering at Government Polytechnic, Dahod.' },
+      { mark: '2022', title: 'B.Tech', text: 'Computer Science and Engineering at CHARUSAT, Changa.' },
+      { mark: '2025', title: 'Internship', text: 'Software Engineering Intern at Bacancy Technology, Ahmedabad.' },
+      { mark: '2026', title: 'PixelPetals', text: 'Frontend Developer on an enterprise CRM/ERP platform, Dahod.' },
+      { mark: 'Next', title: 'Your team?', text: 'Open to full-stack and frontend roles.' },
     ],
   },
 
   contact: {
-    title: 'Have an idea?\nLet’s make it real.',
-    copy: 'Tell us what you have in mind. A rough sentence is enough to start.',
-    projectTypes: ['Website', 'Mobile app', 'Branding and design', 'Data or AI', 'Wedding or event', 'Something else'],
-    budgets: ['Not sure yet', 'Under $2,000', '$2,000 to $10,000', '$10,000 to $25,000', 'Over $25,000'],
+    title: 'Let’s talk.',
+    copy: 'Tell me about the role or the project.',
+    topics: ['Full-stack role', 'Frontend role', 'Freelance project', 'Something else'],
+    sent: {
+      title: 'Message sent.',
+      copy: 'Thank you for writing. I will reply to the email address you gave.',
+    },
+    /** Heads the form at the end of the home page. */
+    closing: 'Hiring? Let’s talk.',
   },
 }

@@ -5,13 +5,13 @@
 */
 
 export interface StageState {
-  /** Camera position while it passes the figures, -1 (first) to 1 (last). */
+  /** How far the camera has moved around the figure in the intro, -1 to 1. */
   pan: number
   /** 0 is the intro close-up, 1 is the hero composition. */
   settle: number
   /** Overall cold light from behind. */
   key: number
-  /** Each founder's own light. */
+  /** Each layer's own light: frontend, backend, data. */
   light1: number
   light2: number
   light3: number

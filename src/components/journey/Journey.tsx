@@ -21,11 +21,12 @@ const settle = (raw: number) => {
 };
 
 /**
- * Five steps on one line, moved by scrolling. On wide screens the section holds
- * the screen while a point of light travels from 01 to 05, resting on each step:
- * its number fills with ice blue, a spotlight sits behind it and the others dim.
- * The page moves on only after Deliver. On narrow screens the line runs down
- * the list and the light follows the scroll. With reduced motion every step is lit.
+ * Five steps on one line, moved by scrolling. The section holds
+ * the screen while a point of light travels from the first year to the last, resting on each step:
+ * its year fills with ice blue, a spotlight sits behind it and the others dim.
+ * The page moves on only after the last step. On narrow screens the same
+ * line runs down, with all five steps on one screen. On very short screens the page simply
+ * scrolls past it. With reduced motion every step is lit.
  */
 export function Journey() {
   const root = useRef<HTMLElement>(null);
@@ -39,17 +40,18 @@ export function Journey() {
 
       mm.add(
         {
-          // Must match the staged:lg: classes below.
-          held: "(prefers-reduced-motion: no-preference) and (min-height: 560px) and (min-width: 1024px)",
+          // Must match the staged: classes below.
+          held: "(prefers-reduced-motion: no-preference) and (min-height: 560px)",
+          broad: "(min-width: 1024px)",
           motion: "(prefers-reduced-motion: no-preference)",
         },
         (context) => {
-          const { held, motion } = context.conditions!;
+          const { held, broad, motion } = context.conditions!;
           if (!motion) {
             items.forEach((item) => (item.dataset.on = ""));
             return;
           }
-          const wide = held;
+          const wide = broad;
           const ol = list.current!;
           const fill = ol.querySelector<HTMLElement>("[data-fill]")!;
           const spark = ol.querySelector<HTMLElement>("[data-spark]")!;
@@ -77,7 +79,7 @@ export function Journey() {
               : ol.offsetWidth * 0.4;
             const y = wide
               ? items[0].offsetTop + items[0].offsetHeight * 0.45
-              : at * length() + 110;
+              : at * length() + items[0].offsetHeight * 0.5;
             spot.style.transform = `translate(${x - spot.offsetWidth / 2}px, ${y - spot.offsetHeight / 2}px)`;
             spot.style.opacity = "1";
             const resting = s - Math.floor(s) < 0.02 ? Math.round(s) : -1;
@@ -98,18 +100,17 @@ export function Journey() {
             scrollTrigger: {
               trigger: root.current,
               start: "top 70%",
-              once: true,
             },
           });
 
-          // Held: the runway is the scroll distance. The last stretch rests on Deliver before the page moves on.
+          // Held: the runway is the scroll distance. The last stretch rests on the last step before the page moves on.
           ScrollTrigger.create({
-            trigger: wide ? runway.current : ol,
-            start: wide ? "top top" : "top 65%",
-            end: wide ? "bottom bottom" : "bottom 70%",
+            trigger: held ? runway.current : ol,
+            start: held ? "top top" : "top 65%",
+            end: held ? "bottom bottom" : "bottom 70%",
             scrub: 0.6,
             onUpdate: (self) =>
-              draw(settle(self.progress * (LAST + (wide ? 0.7 : 0.4)))),
+              draw(settle(self.progress * (LAST + (held ? 0.7 : 0.4)))),
           });
 
           return () => {
@@ -130,15 +131,15 @@ export function Journey() {
   return (
     <section
       ref={root}
-      id="journey"
+      id="experience"
       aria-labelledby="journey-title"
       className="bg-deep-black"
     >
-      {/* On wide screens the runway gives the scroll distance and the inner block stays on screen */}
-      <div ref={runway} className="staged:lg:h-[360svh]">
-        <div className="gutter overflow-hidden py-24 lg:py-40 staged:lg:sticky staged:lg:top-0 staged:lg:flex staged:lg:h-svh staged:lg:flex-col staged:lg:justify-center staged:lg:py-0 staged:lg:pt-16">
-          <div className="overflow-hidden pb-2">
-            <div data-reveal>
+      {/* The runway gives the scroll distance and the inner block stays on screen */}
+      <div ref={runway} className="staged:h-[360svh]">
+        <div className="gutter overflow-hidden py-24 lg:py-40 staged:sticky staged:top-0 staged:flex staged:h-svh staged:flex-col staged:justify-center staged:py-0 staged:pt-16 staged:max-lg:pb-6 ">
+          <div className="shrink-0 overflow-hidden pb-2">
+            <div data-reveal className="max-lg:[&_.grid]:gap-2 max-lg:[&_h2]:text-[1.875rem] max-lg:[&_p]:text-[0.9375rem] [@media(max-height:619px)]:max-lg:[&_p]:hidden">
               <SectionHeading
                 id="journey-title"
                 title={site.journey.title}
@@ -149,7 +150,7 @@ export function Journey() {
 
           <ol
             ref={list}
-            className="relative mt-16 grid gap-14 pl-10 lg:mt-28 [@media(max-height:819px)]:lg:mt-16 lg:grid-cols-5 lg:gap-8 lg:pt-14 lg:pl-0"
+            className="relative mt-10 grid gap-10 pl-6 staged:max-lg:mt-[min(5svh,3rem)] staged:max-lg:max-h-[36rem] staged:max-lg:flex-1 staged:max-lg:content-between staged:max-lg:gap-0 sm:pl-10 lg:mt-28 lg:grid-cols-5 lg:gap-8 lg:pt-14 lg:pl-0 [@media(max-height:819px)]:lg:mt-16"
           >
             {/* A soft pool of light that travels with the point of light, behind the steps */}
             <span
@@ -170,36 +171,35 @@ export function Journey() {
             <span
               aria-hidden
               data-spark
-              className="absolute top-0 left-0 -mt-1 -ml-1 size-2 rounded-full bg-pale-ice opacity-0 shadow-[0_0_14px_4px_rgb(156_201_230/0.6)]"
+              className="absolute top-0 left-0 mt-2.5 -ml-1 size-2 rounded-full bg-pale-ice sm:mt-4 lg:-mt-1 lg:-ml-0.5 opacity-0 shadow-[0_0_14px_4px_rgb(156_201_230/0.6)]"
             />
 
-            {steps.map((step, i) => (
+            {steps.map((step) => (
               <li key={step.title} data-step className="group relative">
                 {/* Where the light meets this step, with a ring that breathes while it rests here */}
                 <span
                   aria-hidden
-                  className="absolute top-2 -left-10 -ml-0.75 size-1.75 rounded-full border border-line-strong bg-deep-black transition-colors duration-650 group-data-on:border-ice-blue group-data-on:bg-ice-blue lg:-top-14 lg:left-0 lg:-mt-0.75 lg:ml-0"
+                  className="absolute top-2.5 -left-6 -ml-0.75 sm:top-4 sm:-left-10 size-1.75 rounded-full border border-line-strong bg-deep-black transition-colors duration-650 group-data-on:border-ice-blue group-data-on:bg-ice-blue lg:-top-14 lg:left-0 lg:-mt-0.75 lg:ml-0"
                 >
                   <span className="absolute -inset-2 rounded-full border border-ice-blue/60 opacity-0 group-data-active:animate-[journey-ring_2.6s_ease-out_infinite]" />
                 </span>
                 {/* While the light travels, the steps it is not resting on fall back into shadow */}
-                <div className="transition-[translate,opacity] duration-1000 ease-standard group-data-active:-translate-y-1 group-in-data-playing:not-group-data-active:opacity-55">
-                  {/* An outlined number, filled with ice blue from the bottom up while the light rests here */}
+                <div className="grid-cols-[4rem_1fr] min-[360px]:grid-cols-[5rem_1fr] in-[li:last-child]:max-lg:pr-12 items-baseline max-lg:grid sm:max-lg:grid-cols-[9rem_1fr] transition-[translate,opacity] duration-1000 ease-standard group-data-active:-translate-y-1 group-in-data-playing:not-group-data-active:opacity-55">
+                  {/* The year in outline, filled with ice blue from the bottom up while the light rests here */}
                   <p
-                    aria-hidden
-                    className="relative w-fit font-display text-[clamp(3.25rem,5vw,5.5rem)] leading-none font-light"
+                    className="relative w-fit font-display text-2xl leading-none min-[360px]:text-[1.75rem] font-light max-lg:row-span-2 sm:text-[2.75rem] lg:text-[clamp(3.25rem,4.6vw,5rem)]"
                   >
                     <span className="text-transparent transition-[-webkit-text-stroke-color] duration-1000 [-webkit-text-stroke:1px_var(--color-line-strong)] group-data-on:[-webkit-text-stroke-color:var(--color-ice-blue)]">
-                      0{i + 1}
+                      {step.mark}
                     </span>
-                    <span className="absolute inset-0 text-ice-blue [clip-path:inset(100%_-2rem_-2rem_-2rem)] transition-[clip-path] duration-1000 ease-standard group-data-active:[clip-path:inset(-2rem)] [text-shadow:0_0_22px_rgb(156_201_230/0.45)]">
-                      0{i + 1}
+                    <span aria-hidden className="absolute inset-0 text-ice-blue [clip-path:inset(100%_-2rem_-2rem_-2rem)] transition-[clip-path] duration-1000 ease-standard group-data-active:[clip-path:inset(-2rem)] [text-shadow:0_0_22px_rgb(156_201_230/0.45)]">
+                      {step.mark}
                     </span>
                   </p>
-                  <h3 className="mt-5 font-display text-2xl font-light tracking-[0.04em] text-stone-gray transition-colors duration-650 group-data-on:text-bone lg:text-[clamp(1.5rem,1.9vw,2rem)]">
+                  <h3 className="font-display text-lg leading-tight font-light tracking-[0.04em] sm:text-2xl lg:mt-5 text-stone-gray transition-colors duration-650 group-data-on:text-bone lg:text-[clamp(1.5rem,1.9vw,2rem)]">
                     {step.title}
                   </h3>
-                  <p className="mt-3 max-w-xs leading-relaxed text-stone-gray transition-colors duration-650 group-data-active:text-bone/85">
+                  <p className="mt-1 max-w-xs text-sm leading-normal max-[359px]:text-[0.8125rem] lg:mt-3 lg:text-base lg:leading-relaxed text-stone-gray transition-colors duration-650 group-data-active:text-bone/85">
                     {step.text}
                   </p>
                 </div>

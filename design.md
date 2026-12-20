@@ -9,6 +9,25 @@
 
 ---
 
+# 0. Portfolio Adaptation (main branch)
+
+On `main` this system dresses the personal portfolio of Fatema Mithaiwala. Colors, type, spacing, motion and accessibility rules below apply unchanged. Where a later section describes PANACEA content, this section wins.
+
+- **Idea:** one person, three layers of the stack. Sand Touch is frontend, Ice Blue is backend, Bone is data.
+- **Figure:** one sculptural human, its ribbons woven from the three colors. It turns towards the pointer. In Skills the same person is rebuilt for each layer.
+- **Hero:** the name, one sentence and two buttons. No eyebrow, no supporting paragraph. Pointing at "what you see" or "what you don't" puts the figure in that layer's light.
+- **Hero on phones:** the figure fills the space between the header and the name, in stronger light and clear of the fog, so it comes forward. Both buttons sit on one row.
+- **Buttons on phones:** slim, 40px high with a 48px touch area and tighter letter spacing. From 1024px wide they keep the sizes in section 8.
+- **Intro:** about 7 seconds. It reads as one introduction: Hello, I build interfaces, and the systems behind them, My name is, then the name in the hero. The figure is lit from one side, the other, and whole.
+- **Name:** shown large once, in the hero. The header uses the monogram FM.
+- **Navigation:** About, Skills, Projects, Experience, Contact.
+- **Sections:** hero, About (the ID badge on a lanyard, a short heading, five plain-word qualities, each on its own thread, and three facts; no technical terms here; on wide screens the whole section fits one screen), Skills (scroll-driven, then the full index), Projects, Experience (timeline, then full records), Contact.
+- **Phones:** the same scenes as desktop, arranged for one hand: figure above, text below, never text over the figure. In Skills each skill keeps its line to the figure. The text is centred under the figure. The full skill list is a run of large words per group, separated by strokes in the layer color and lit by scrolling. In Projects the text fills the space under the cover: everything centred: title, role, dates, a sentence, short facts in the layer color, then the stack. In Experience the line runs down and all five steps share one screen, year on the left. The header never has a bar of its own, only a black fade.
+- **Threads:** the three layer colors tie into one knot at the end of the home page.
+- **Work and education:** each job holds one screen. Scrolling runs a light down its thread and opens the achievements one at a time; tapping a title goes to it. Education is one screen: rows on phones, columns from 768px.
+- **Contact fits one screen.** Knot, heading and contact details on the left, form on the right. On phones: knot, heading, form with labels on the line, then one centred row of round icons.
+- **Contact:** the form closes the home page, and has its own address at `/contact`. Details on the left, form on the right. Fields are open lines in Montserrat, not boxes (this replaces the Obsidian backgrounds in section 13). The topic is a row of pills, the chosen one outlined in Ice Blue with a light tint. A sent message replaces the form: a letter folds into a paper plane, loops once with the three threads tied to its tail and comes to rest. This confirmation is centered and takes the whole width; the contact details step aside until "Write another".
+
 # 1. Brand Identity
 
 PANACEA is a multidisciplinary creative and technology collective bringing together design, technology, innovation and human collaboration.

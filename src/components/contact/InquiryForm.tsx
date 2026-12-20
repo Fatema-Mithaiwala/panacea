@@ -1,103 +1,157 @@
 'use client'
 
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore, useTransition } from 'react'
+import { sendInquiry } from '@/app/contact/actions'
 import { site } from '@/data/site'
+import { type InquiryErrors, type InquiryState, LIMITS, readInquiry, TRAP } from '@/lib/inquiry'
+import { Sent } from './Sent'
 
-type Errors = Partial<Record<'name' | 'email' | 'message', string>>
-
+/** One open line to write on. It turns ice blue while in use. */
 const field =
-  'mt-2 w-full rounded-lg border border-steel-blue bg-obsidian px-4 py-3 text-base text-bone transition-colors duration-180 hover:border-stone-gray focus:border-ice-blue focus:outline-2 focus:outline-offset-0 focus:outline-ice-blue aria-invalid:border-error'
+  'block w-full border-b border-steel-blue bg-transparent py-1.5 font-display text-lg font-light text-bone outline-none transition-[border-color,box-shadow] duration-250 placeholder:text-steel-blue hover:border-stone-gray focus:border-ice-blue focus:shadow-[0_1px_0_var(--color-ice-blue)] aria-invalid:border-error lg:mt-1 lg:text-xl'
+
+/** On phones the label sits on the line, beside what is typed. */
+const line = 'group max-sm:grid max-sm:grid-cols-[4rem_minmax(0,1fr)] max-sm:items-baseline max-sm:[&>p]:col-start-2'
+
+/** From here on the message shows how much room is left. */
+const NEARLY_FULL = LIMITS.message - 500
+
+const never = () => () => {}
+
+const FIELDS = ['name', 'email', 'topic', 'message'] as const
 
 function ErrorText({ id, children }: { id: string; children?: string }) {
   return (
-    <p id={id} className="mt-2 text-sm text-error empty:hidden">
+    // Always takes up its line, so nothing moves under the pointer when an error appears.
+    <p id={id} className="min-h-5 text-sm text-error lg:mt-1">
       {children}
     </p>
   )
 }
 
-/**
- * Opens the visitor's email app with the message written out. To send from the
- * page instead, replace the `window.location` line with a call to a form service.
- */
+/** Sends the visitor's message through the server action in app/contact/actions.ts. */
 export function InquiryForm() {
-  const [errors, setErrors] = useState<Errors>({})
-  const [opened, setOpened] = useState(false)
+  const form = useRef<HTMLFormElement>(null)
+  const again = useRef(false)
+  const [state, setState] = useState<InquiryState>({ status: 'idle' })
+  const [pending, startTransition] = useTransition()
+  const [length, setLength] = useState(0)
+  // False until the page's script runs. Sending before that would put the fields in the address bar.
+  const ready = useSyncExternalStore(never, () => true, () => false)
+  const errors = state.errors ?? {}
+
+  /** Checks one field as the visitor leaves it, and again as they fix it. */
+  const check = (target: EventTarget, fixing: boolean) => {
+    const { name, value } = target as HTMLInputElement
+    const key = FIELDS.find((item) => item === name)
+    if (!key || (fixing ? !errors[key] : !value.trim())) return
+    const error = readInquiry(new FormData(form.current!)).errors[key]
+    if (error !== errors[key]) setState((now) => ({ ...now, errors: { ...now.errors, [key]: error } }))
+  }
+
+  const showErrors = (found: InquiryErrors) => {
+    setState({ status: 'invalid', errors: found })
+    const first = FIELDS.find((name) => found[name])
+    if (first) form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus()
+  }
+
+  // "Write another" takes its own button away, so focus moves on to the first field.
+  useEffect(() => {
+    if (!again.current || state.status !== 'idle') return
+    again.current = false
+    form.current?.querySelector('input')?.focus()
+  }, [state])
+
+  const writeAnother = () => {
+    again.current = true
+    setLength(0)
+    setState({ status: 'idle' })
+  }
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const form = event.currentTarget
-    const data = new FormData(form)
-    const value = (key: string) => String(data.get(key) ?? '').trim()
+    if (pending) return
+    const data = new FormData(event.currentTarget)
+    const found = readInquiry(data).errors
+    if (Object.keys(found).length) return showErrors(found)
 
-    const found: Errors = {}
-    if (!value('name')) found.name = 'Enter your name.'
-    if (!/^\S+@\S+\.\S+$/.test(value('email'))) found.email = 'Enter an email address like name@example.com.'
-    if (!value('message')) found.message = 'Write a sentence or two about your idea.'
-    setErrors(found)
-
-    const first = Object.keys(found)[0]
-    if (first) {
-      setOpened(false)
-      ;(form.elements.namedItem(first) as HTMLElement).focus()
-      return
-    }
-
-    const subject = `${value('type')}: inquiry from ${value('name')}`
-    const body = [
-      value('message'),
-      '',
-      `Project type: ${value('type')}`,
-      `Budget: ${value('budget')}`,
-      `Name: ${value('name')}`,
-      `Email: ${value('email')}`,
-    ].join('\r\n')
-    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    setOpened(true)
+    setState({ status: 'idle' })
+    startTransition(async () => {
+      let result: InquiryState
+      try {
+        result = await sendInquiry(data)
+      } catch {
+        result = { status: 'failed', notice: 'The message did not reach the server. Check your connection and try again.' }
+      }
+      startTransition(() => (result.errors ? showErrors(result.errors) : setState(result)))
+    })
   }
 
+  if (state.status === 'sent') return <Sent onAgain={writeAnother} />
+
   return (
-    <form noValidate onSubmit={submit} className="grid gap-6 sm:grid-cols-2">
-      <div>
-        <label htmlFor="name">Name</label>
-        <input id="name" name="name" autoComplete="name" required aria-invalid={!!errors.name} aria-describedby="name-error" className={field} />
+    <form
+      ref={form}
+      method="post"
+      noValidate
+      onSubmit={submit}
+      onBlur={(event) => check(event.target, false)}
+      onChange={(event) => check(event.target, true)}
+      className="grid gap-x-10 gap-y-1 sm:grid-cols-2 lg:gap-y-3"
+    >
+      <div className={line}>
+        <label htmlFor="name" className="text-stone-gray transition-colors duration-180 group-focus-within:text-ice-blue">Name</label>
+        <input id="name" name="name" autoComplete="name" autoCapitalize="words" required maxLength={LIMITS.name} aria-invalid={!!errors.name} aria-describedby="name-error" className={field} />
         <ErrorText id="name-error">{errors.name}</ErrorText>
       </div>
-      <div>
-        <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" autoComplete="email" required aria-invalid={!!errors.email} aria-describedby="email-error" className={field} />
+      <div className={line}>
+        <label htmlFor="email" className="text-stone-gray transition-colors duration-180 group-focus-within:text-ice-blue">Email</label>
+        <input id="email" name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required maxLength={LIMITS.email} aria-invalid={!!errors.email} aria-describedby="email-error" className={field} />
         <ErrorText id="email-error">{errors.email}</ErrorText>
       </div>
-      <div>
-        <label htmlFor="type">Project type</label>
-        <select id="type" name="type" className={field}>
-          {site.contact.projectTypes.map((type) => (
-            <option key={type}>{type}</option>
+      <fieldset className="mb-2 min-w-0 sm:col-span-2 lg:mb-4" aria-describedby="topic-error">
+        <legend className="text-stone-gray [@media(max-height:619px)]:max-lg:sr-only">What is it about?</legend>
+        <div className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:mt-3">
+          {site.contact.topics.map((topic, i) => (
+            <label
+              key={topic}
+              className="flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-line-strong px-2 text-[0.8125rem] whitespace-nowrap min-[360px]:text-sm sm:px-5 lg:min-h-11 lg:text-base transition-colors duration-180 hover:border-ice-blue has-checked:border-ice-blue has-checked:bg-ice-blue/12 has-checked:text-ice-blue has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-ice-blue"
+            >
+              <input type="radio" name="topic" value={topic} defaultChecked={i === 0} className="sr-only" />
+              {topic}
+            </label>
           ))}
-        </select>
+        </div>
+        {errors.topic && <ErrorText id="topic-error">{errors.topic}</ErrorText>}
+      </fieldset>
+      <div className="group sm:col-span-2">
+        <label htmlFor="message" className="text-stone-gray transition-colors duration-180 group-focus-within:text-ice-blue">Message</label>
+        <textarea id="message" name="message" rows={2} required maxLength={LIMITS.message} onInput={(event) => setLength(event.currentTarget.value.length)} aria-invalid={!!errors.message} aria-describedby="message-error" className={`${field} field-sizing-content max-h-40 min-h-15 lg:min-h-28 resize-none leading-relaxed`} />
+        <div className="flex justify-between gap-6">
+          <ErrorText id="message-error">{errors.message}</ErrorText>
+          {length > NEARLY_FULL && <p className="mt-2 text-sm whitespace-nowrap text-stone-gray">{LIMITS.message - length} characters left</p>}
+        </div>
       </div>
-      <div>
-        <label htmlFor="budget">Budget</label>
-        <select id="budget" name="budget" className={field}>
-          {site.contact.budgets.map((budget) => (
-            <option key={budget}>{budget}</option>
-          ))}
-        </select>
+      {/* Out of sight and out of the tab order. A filled-in value gives a bot away. */}
+      <div aria-hidden className="absolute -left-[9999px]">
+        <label htmlFor={TRAP}>Leave this empty</label>
+        <input id={TRAP} name={TRAP} tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore />
       </div>
-      <div className="sm:col-span-2">
-        <label htmlFor="message">Your idea</label>
-        <textarea id="message" name="message" rows={5} required aria-invalid={!!errors.message} aria-describedby="message-error" className={`${field} resize-y`} />
-        <ErrorText id="message-error">{errors.message}</ErrorText>
-      </div>
-      <div className="sm:col-span-2">
-        <button type="submit" className="button-primary">
-          Write the email
+      <div className="max-lg:text-center sm:col-span-2">
+        <div role="alert" className="mb-5 text-error empty:hidden">
+          {state.status === 'failed' && (
+            <>
+              {state.notice}{' '}
+              <a href={`mailto:${site.email}`} className="text-bone underline underline-offset-4 hover:text-ice-blue">
+                {site.email}
+              </a>
+            </>
+          )}
+        </div>
+        {/* Stays focusable while sending, so keyboard users keep their place. */}
+        <button type="submit" disabled={!ready} aria-disabled={pending} className="button-primary aria-disabled:cursor-progress aria-disabled:opacity-60">
+          {pending ? 'Sending…' : 'Send message'}
         </button>
-        <p role="status" className="mt-4 text-sm leading-relaxed text-stone-gray">
-          {opened
-            ? `Your email app should now be open with the message ready to send. If it is not, write to ${site.email}.`
-            : 'This opens your email app with everything filled in.'}
-        </p>
       </div>
     </form>
   )

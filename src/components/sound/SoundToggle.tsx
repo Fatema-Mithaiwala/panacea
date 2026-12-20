@@ -1,10 +1,10 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { connectPlayer } from './cues'
+import { connectPlayer, sound } from './cues'
 import type { Score } from './score'
 
-const PREFERENCE = 'panacea:sound'
+const PREFERENCE = 'fatema:sound'
 
 const savePreference = (on: boolean) => {
   try {
@@ -14,11 +14,13 @@ const savePreference = (on: boolean) => {
   }
 }
 
+/** Sound is on unless the visitor turned it off, or asked their browser to save data. */
 const prefersSound = () => {
+  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return false
   try {
-    return localStorage.getItem(PREFERENCE) === 'on'
+    return localStorage.getItem(PREFERENCE) !== 'off'
   } catch {
-    return false
+    return true
   }
 }
 
@@ -32,6 +34,7 @@ export function SoundToggle() {
 
   const start = async () => {
     wanted.current = true
+    sound.waiting = false
     setOn(true)
     // Safari only allows this inside the click itself, so it comes before the download.
     context.current ??= new AudioContext()
@@ -64,16 +67,32 @@ export function SoundToggle() {
     }
     document.addEventListener('visibilitychange', onVisibility)
 
-    // A returning visitor who chose sound gets it back on their first click or key press.
+    // Browsers hold sound back until the first click, tap or key press, unless they know the visitor.
     const events = ['pointerup', 'keydown'] as const
-    const forget = () => events.forEach((name) => window.removeEventListener(name, onFirstUse))
+    const forget = () => {
+      sound.waiting = false
+      events.forEach((name) => window.removeEventListener(name, onFirstUse))
+    }
     const onFirstUse = (event: Event) => {
       if (button.current?.contains(event.target as Node)) return forget()
       if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return
       forget()
       if (!wanted.current) void start()
     }
-    if (prefersSound()) events.forEach((name) => window.addEventListener(name, onFirstUse))
+    if (prefersSound()) {
+      sound.waiting = true
+      events.forEach((name) => window.addEventListener(name, onFirstUse))
+      const audio = (context.current ??= new AudioContext())
+      const onAllowed = () => {
+        if (audio.state !== 'running') return
+        audio.removeEventListener('statechange', onAllowed)
+        if (!sound.waiting) return
+        forget()
+        void start()
+      }
+      audio.addEventListener('statechange', onAllowed)
+      onAllowed()
+    }
 
     return () => {
       document.removeEventListener('visibilitychange', onVisibility)
@@ -96,7 +115,7 @@ export function SoundToggle() {
       }}
       className="fixed right-[6vw] bottom-5 z-60 flex min-h-11 min-w-11 items-center justify-center gap-3 rounded-full border border-line-strong bg-black-basalt px-0 text-xs font-medium transition-colors hover:border-ice-blue hover:text-ice-blue sm:px-4"
     >
-      {/* The three founder lines: level when silent, raised when playing */}
+      {/* The three layer colors: level when silent, raised when playing */}
       <span aria-hidden className="flex h-3.5 items-center gap-0.75">
         {['h-2 bg-sand-touch', 'h-3.5 bg-ice-blue', 'h-2.5 bg-bone'].map((bar) => (
           <span

@@ -1,7 +1,7 @@
-import { founders } from '@/data/founders'
+import { layers } from '@/data/layers'
 
-/** The three founder lines as CSS colors, in founder order. */
-export const threadColors = founders.map((founder) => `var(--color-${founder.color})`)
+/** The three layer colors as CSS colors, in layer order. */
+export const threadColors = layers.map((layer) => `var(--color-${layer.color})`)
 
 type Point = [number, number]
 

@@ -3,13 +3,9 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { useRef } from 'react'
-import { Hanging, type HangingHandle } from '@/components/Hanging'
 import { heroFrame, introFrame, invalidateStage, stage } from '@/components/stage/state'
-import { type Cue, playCue } from '@/components/sound/cues'
-import { founders } from '@/data/founders'
+import { type Cue, playCue, sound as audio } from '@/components/sound/cues'
 import { site } from '@/data/site'
-import { founderColor } from '@/lib/founderColor'
-import { swings } from '@/lib/pendulum'
 import { INTRO_SEEN, REPLAY_INTRO } from './shared'
 
 gsap.registerPlugin(useGSAP)
@@ -21,15 +17,24 @@ gsap.registerPlugin(useGSAP)
 export function Intro() {
   const root = useRef<HTMLDivElement>(null)
   const skipButton = useRef<HTMLButtonElement>(null)
-  const badges = useRef<(HangingHandle | null)[]>([])
   const skipIntro = useRef(() => {})
 
   useGSAP((_context, contextSafe) => {
     const html = document.documentElement
     const q = gsap.utils.selector(root)
-    const page = '[data-hero-reveal], [data-site-header]'
+    const page = '[data-hero-reveal], [data-hero-name], [data-site-header]'
     let timeline: gsap.core.Timeline | null = null
     let skipping = false
+    let held: ReturnType<typeof setTimeout> | null = null
+
+    /** Ends the wait on the greeting. */
+    const enter = () => {
+      if (!held) return
+      clearTimeout(held)
+      held = null
+      gsap.to(root.current!.querySelector('[data-enter]'), { opacity: 0, duration: 0.3 })
+      if (!skipping) timeline?.play()
+    }
 
     const finish = () => {
       timeline = null
@@ -45,6 +50,7 @@ export function Intro() {
     const skip = () => {
       if (!timeline || skipping) return
       skipping = true
+      enter()
       const current = timeline
       current.pause()
       // Runs the rest of the film quickly instead of cutting.
@@ -55,6 +61,7 @@ export function Intro() {
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') skip()
+      else enter()
     }
     const onFocus = (event: FocusEvent) => {
       const target = event.target as Element
@@ -62,12 +69,16 @@ export function Intro() {
     }
     const addListeners = () => {
       window.addEventListener('keydown', onKey)
+      window.addEventListener('pointerup', enter)
       window.addEventListener('wheel', skip, { passive: true })
       window.addEventListener('touchmove', skip, { passive: true })
       document.addEventListener('focusin', onFocus)
     }
     const removeListeners = () => {
       window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerup', enter)
+      if (held) clearTimeout(held)
+      held = null
       window.removeEventListener('wheel', skip)
       window.removeEventListener('touchmove', skip)
       document.removeEventListener('focusin', onFocus)
@@ -81,12 +92,8 @@ export function Intro() {
       addListeners()
 
       Object.assign(stage, introFrame)
-      // A tall screen needs the camera further back to hold all three figures.
-      const portrait = window.innerWidth / window.innerHeight < 0.9
       const letters = q('[data-letter]')
       const captions = q('[data-caption]')
-      const drops = q('[data-drop]')
-      const lines = q('[data-badge]')
 
       const sound = (cue: Cue, index?: number) => () => {
         if (!skipping) playCue(cue, index)
@@ -101,67 +108,60 @@ export function Intro() {
         .set('[data-stage-still], [data-hero-scrim]', { opacity: 0 })
         .set(q('[data-wordmark]'), { opacity: 1, scale: 1 })
         .set(captions, { opacity: 0 })
-        .set(lines, { opacity: 1 })
-        // The line ends are above the frame; the badges hang out of sight below them.
-        .set(drops, { yPercent: -100, y: -40 })
 
-        // 0.0 The wordmark, in the dark
-        .fromTo(letters, { yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.07 }, 0.15)
-        .to(q('[data-veil]'), { opacity: 0, duration: 2.2, ease: 'power1.inOut' }, 0.7)
-        .to(stage, { key: 0.55, duration: 2, ease: 'power1.inOut' }, 0.7)
+        // 0.0 A greeting, in the dark
+        .fromTo(letters, { yPercent: 110 }, { yPercent: 0, duration: 0.9, stagger: 0.07 }, 0.15)
+        // Rests here while the browser is holding the music back, but never for long
+        .call(
+          () => {
+            if (skipping || !audio.waiting) return
+            tl.pause()
+            held = setTimeout(enter, 5000)
+            gsap.to(q('[data-enter]'), { opacity: 1, duration: 0.5 })
+          },
+          undefined,
+          1.2,
+        )
+        .to(q('[data-wordmark]'), { opacity: 0, scale: 1.06, duration: 0.6, ease: 'power2.in' }, 1.25)
+        .to(q('[data-veil]'), { opacity: 0, duration: 1.4, ease: 'power1.inOut' }, 1.2)
+        .to('[data-stage-still]', { opacity: 1, duration: 1.6, ease: 'sine.inOut' }, 4.4)
 
-        // 1.6 Three lines fall and pull taut
-        .to(q('[data-wordmark]'), { opacity: 0, scale: 1.06, duration: 0.8, ease: 'power2.in' }, 1.5)
-        .fromTo(q('[data-plumb]'), { scaleY: 0 }, { scaleY: 1, duration: 0.9, stagger: 0.16, ease: 'expo.in' }, 1.1)
+        // 1.5 The camera moves around one figure, which is lit from one side, then the other, then whole
+        .to(stage, { pan: 1, duration: 4, ease: 'sine.inOut' }, 1.4)
+        .to(stage, { light1: 1.9, duration: 0.8, ease: 'sine.out' }, 1.5)
+        .to(stage, { light1: 0, duration: 0.7, ease: 'sine.inOut' }, 2.9)
+        .to(stage, { light2: 2.4, duration: 0.8, ease: 'sine.inOut' }, 2.9)
+        .to(stage, { light1: 1, light2: 1, light3: 1, key: 1, duration: 1, ease: 'sine.inOut' }, 4.4)
 
       captions.forEach((caption, i) => {
         const [start, end] = [
-          [2.1, 3.1],
-          [3.4, 5.1],
-          [6.0, 7.3],
+          [1.6, 2.7],
+          [3.05, 4.15],
+          [4.5, 5.6],
         ][i]
-        tl.fromTo(caption, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7 }, start)
-        tl.to(caption, { opacity: 0, y: -16, duration: 0.45, ease: 'power2.in' }, end)
+        tl.fromTo(caption, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.55 }, start)
+        tl.to(caption, { opacity: 0, y: -16, duration: 0.35, ease: 'power2.in' }, end)
+        tl.call(sound('figure', i), undefined, start - 0.1)
       })
 
-      tl
-        // 2.4 The camera passes each figure as its own light comes up
-        .to(stage, { pan: 1.05, duration: 3.1, ease: 'sine.inOut' }, 2)
-        .to(stage, { light1: 1, duration: 0.9, ease: 'sine.inOut' }, 2)
-        .to(stage, { light2: 1, duration: 0.9, ease: 'sine.inOut' }, 3.1)
-        .to(stage, { light3: 1, duration: 0.9, ease: 'sine.inOut' }, 4.1)
-        .to(q('[data-plumb]'), { opacity: 0.35, duration: 0.8 }, 2.6)
-        .to('[data-stage-still]', { opacity: 1, duration: 1.6, ease: 'sine.inOut' }, 4.6)
-
-        // 4.9 The badges come down the lines
-        .to(stage, { settle: portrait ? 0.92 : 0.6, pan: 0, key: 0.8, duration: 1.4, ease: 'power2.inOut' }, 5.1)
-        .to(q('[data-plumb]'), { opacity: 0, duration: 0.4 }, 5)
-        .to(drops, { yPercent: 0, y: 0, duration: 1, stagger: 0.16, ease: 'back.out(1.2)' }, 4.9)
-
-      lines.forEach((_, i) => {
-        tl.call(sound('line', i), undefined, 1.95 + i * 0.16)
-        tl.call(sound('figure', i), undefined, [2.1, 3.2, 4.2][i % 3])
-        tl.call(sound('impact', i), undefined, 5.4 + i * 0.16)
-        tl.call(() => badges.current[i]?.kick([30, -26, 28][i % 3] * (portrait ? 0.5 : 1)), undefined, 5.35 + i * 0.16)
-      })
-
-      tl.call(sound('resolve'), undefined, 7.9)
+      tl.call(sound('resolve'), undefined, 5.7)
 
       tl
-        // 7.2 They lift away while the camera pulls back to the hero
-        .to(drops, { yPercent: -100, y: -40, duration: 0.9, stagger: 0.08, ease: 'power3.in' }, 7.1)
-        .to(stage, { settle: 1, key: 1, duration: 2, ease: 'power2.inOut' }, 7)
+        // 5.2 The camera pulls back to the hero, and the name answers the greeting
+        .to(stage, { settle: 1, pan: 0, duration: 1.9, ease: 'power2.inOut' }, 5.2)
+        .to(q('[data-caption-shade]'), { opacity: 0, duration: 1, ease: 'sine.inOut' }, 5.5)
+        .to('[data-hero-scrim]', { opacity: 1, duration: 1.2, ease: 'sine.inOut' }, 5.5)
+        .set('[data-hero-name]', { opacity: 1, yPercent: 110 }, 5.8)
+        .to('[data-hero-name]', { yPercent: 0, duration: 1.1, stagger: 0.12 }, 5.9)
         .fromTo(
           '[data-hero-reveal]',
           { opacity: 0, y: 28 },
-          { opacity: 1, y: 0, duration: 0.9, stagger: 0.09, immediateRender: false },
-          7.9,
+          { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, immediateRender: false },
+          6.5,
         )
-        .to(q('[data-caption-shade]'), { opacity: 0, duration: 1.2, ease: 'sine.inOut' }, 7.4)
-        .to('[data-hero-scrim]', { opacity: 1, duration: 1.4, ease: 'sine.inOut' }, 7.2)
-        .to('[data-site-header]', { opacity: 1, duration: 0.8 }, 8.1)
-        .to('[data-scroll-cue]', { scaleY: 1, duration: 0.7, ease: 'back.out(2)' }, 8.6)
-        .to(skipButton.current, { autoAlpha: 0, duration: 0.4 }, 8)
+        .to('[data-site-header]', { opacity: 1, duration: 0.7 }, 6.7)
+        .to('[data-scroll-cue]', { scaleY: 1, duration: 0.6, ease: 'back.out(2)' }, 6.9)
+        .to(skipButton.current, { autoAlpha: 0, duration: 0.4 }, 6.3)
         .set(skipButton.current, { clearProps: 'all' })
     })
 
@@ -188,13 +188,13 @@ export function Intro() {
   return (
     <div ref={root} data-intro-overlay className="fixed inset-0 z-50 overflow-hidden">
       <div aria-hidden className="pointer-events-none">
-        {/* Keeps the captions readable over bright figures */}
+        {/* Keeps the captions readable over a bright figure */}
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-deep-black via-deep-black/75 to-transparent" data-caption-shade />
         <div data-veil className="absolute inset-0 bg-deep-black" />
 
         <p data-wordmark className="absolute inset-0 flex items-center justify-center font-display text-(length:--text-hero) leading-none font-light tracking-[0.14em] opacity-0">
           <span className="flex overflow-hidden pl-[0.14em]">
-            {[...site.name].map((letter, i) => (
+            {[...site.intro.wordmark].map((letter, i) => (
               <span key={i} data-letter className="inline-block">
                 {letter}
               </span>
@@ -202,28 +202,9 @@ export function Intro() {
           </span>
         </p>
 
-        <div className="absolute inset-x-0 top-0 grid grid-cols-3 justify-items-center px-[3vw] lg:px-[10vw]">
-          {founders.map((founder, i) => (
-            <div key={founder.id} data-badge style={founderColor(founder.color)} className="relative w-full max-w-52 opacity-0">
-              <span data-plumb className="absolute top-0 left-1/2 -ml-px h-svh w-0.5 origin-top bg-(--founder)" />
-              <div data-drop className="px-1">
-                <Hanging
-                  ref={(handle) => {
-                    badges.current[i] = handle
-                  }}
-                  config={swings[i % swings.length]}
-                  lineLength={['50svh', '55svh', '47svh'][i % 3]}
-                >
-                  <div className="rounded-xl border border-line-strong bg-obsidian px-3 pt-7 pb-4 lg:px-5 lg:pb-5">
-                    <p className="font-mono text-xs text-stone-gray">{founder.cardNumber}</p>
-                    <p className="mt-5 font-display text-sm leading-tight lg:mt-10 lg:text-xl">{founder.name}</p>
-                    <p className="mt-1.5 min-h-8 text-xs text-(--founder) lg:min-h-0 lg:text-sm">{founder.discipline}</p>
-                  </div>
-                </Hanging>
-              </div>
-            </div>
-          ))}
-        </div>
+        <p data-enter className="absolute inset-x-0 top-[62svh] text-center text-stone-gray opacity-0">
+          {site.intro.enter}
+        </p>
 
         {site.intro.lines.map((line) => (
           <p

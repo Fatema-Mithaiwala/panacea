@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
+import { ScrollProgress } from '@/components/portfolio/ScrollProgress'
 import { site } from '@/data/site'
 
 export function Header() {
@@ -42,12 +43,13 @@ export function Header() {
   }, [])
 
   return (
+    // No bar: once the page scrolls, a black fade keeps the links readable over whatever passes under them.
     <header
       data-site-header
-      className={`gutter fixed inset-x-0 top-0 z-40 flex items-center justify-between transition-[background-color,padding] duration-350 ${scrolled ? 'bg-black-basalt py-2' : 'py-4 lg:py-6'}`}
+      className={`gutter fixed inset-x-0 top-0 z-40 flex items-center justify-between transition-[padding] duration-350 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[120%] before:bg-linear-to-b before:from-deep-black before:via-deep-black/85 before:via-60% before:to-transparent before:transition-opacity before:duration-350 ${scrolled ? 'py-2' : 'py-4 before:opacity-0 lg:py-6'}`}
     >
-      <Link href="/" className="flex min-h-11 items-center font-display text-sm font-medium tracking-[0.2em]">
-        {site.name}
+      <Link href="/" aria-label={`${site.fullName}, home`} className="flex min-h-11 items-center font-display text-lg font-medium tracking-[0.08em]">
+        {site.monogram}
       </Link>
 
       <nav aria-label="Main" className="hidden items-center gap-8 font-display text-xs font-medium tracking-[0.15em] uppercase lg:flex xl:gap-10">
@@ -83,7 +85,7 @@ export function Header() {
       >
         <div className="gutter flex min-h-full flex-col pt-4 pb-10">
           <div className="flex items-center justify-between">
-            <span className="font-display text-sm font-medium tracking-[0.2em]">{site.name}</span>
+            <span className="font-display text-lg font-medium tracking-[0.08em]">{site.monogram}</span>
             <button
               type="button"
               onClick={() => menu.current?.close()}
@@ -112,6 +114,7 @@ export function Header() {
           </Link>
         </div>
       </dialog>
+      {scrolled && <ScrollProgress />}
     </header>
   )
 }

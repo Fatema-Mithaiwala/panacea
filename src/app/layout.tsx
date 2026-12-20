@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, Montserrat, Space_Mono } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { introGate } from '@/components/intro/shared'
+import { MotionSettings } from '@/components/portfolio/MotionSettings'
 import { SmoothScroll } from '@/components/SmoothScroll'
 import { SoundToggle } from '@/components/sound/SoundToggle'
 import { site } from '@/data/site'
@@ -13,8 +14,9 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'sw
 const spaceMono = Space_Mono({ subsets: ['latin'], weight: '400', variable: '--font-space-mono', display: 'swap', preload: false })
 
 export const metadata: Metadata = {
-  title: { default: `${site.name}, a creative and technology collective`, template: `%s, ${site.name}` },
+  title: { default: `${site.fullName}, ${site.role}`, template: `%s, ${site.fullName}` },
   description: site.description,
+  openGraph: { type: 'profile', title: `${site.fullName}, ${site.role}`, description: site.description },
   robots: site.indexable ? undefined : { index: false, follow: false },
 }
 
@@ -30,7 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <SmoothScroll />
         <SoundToggle />
-        {children}
+        <MotionSettings>{children}</MotionSettings>
       </body>
     </html>
   )

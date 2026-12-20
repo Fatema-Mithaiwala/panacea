@@ -1,6 +1,6 @@
 let answer: boolean | null = null
 
-/** Whether this device should get live 3D. The others get still images of the same figures. */
+/** Whether this device should get live 3D. The others get still images of the same figure. */
 export function canRunScene() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false
   if (answer !== null) return answer

@@ -1,82 +1,127 @@
-/*
-  Each founder's own work, from before PANACEA. The order is mixed on purpose, so
-  the gallery reads as one collection. Keep makers alternating when you edit it.
+import type { LayerId } from './layers'
 
-  These are placeholders. Replace them with real projects and remove `concept`.
+/*
+  Projects from the resume. Keep every line traceable to it: no invented names,
+  clients, numbers or results. Covers are illustrations, except where
+  `coverIsReal` is set.
 */
 
 export interface Project {
-  id: string
   slug: string
   title: string
   category: string
+  role: string
+  period: string
+  /** Only for work done as an employee. */
+  company?: string
   description: string
+  highlights: string[]
+  /** The same highlights in a few words, shown beside the cover on phones. */
+  facts: string[]
   coverImage: string
-  year: string
+  /** The cover is a picture of the real site, not an illustration. */
+  coverIsReal?: boolean
+  /** Spelled as in resume.ts, so the skills index can match them. */
   technologies: string[]
-  services: string[]
-  /** Founder slugs. One for individual work, several once projects are made together. */
-  contributors: string[]
-  /** Shows "Concept project", so a placeholder is never mistaken for client work. */
-  concept?: boolean
+  /** The layer that sets its color in the gallery. */
+  layer: LayerId
 }
 
 export const projects: Project[] = [
   {
-    id: 'project-01', slug: 'aurora', title: 'AURORA', category: 'Premium e-commerce website',
-    description: 'A lighting store where every product page starts dark and the product lights the room.',
-    coverImage: '/projects/aurora.webp', year: '2026',
-    technologies: ['Figma', 'After Effects'], services: ['UI/UX design', 'Art direction'],
-    contributors: ['sophia-ross'], concept: true,
+    slug: 'crm-erp-platform',
+    title: 'CRM / ERP Platform',
+    category: 'Enterprise platform',
+    role: 'Frontend Developer',
+    period: 'Apr 2026 – Present',
+    company: 'PixelPetals',
+    description: 'Sales, purchasing, inventory and project management in one enterprise system.',
+    highlights: [
+      'Developed sales and purchasing modules for 5 document types, with printable PDF templates.',
+      'Built inventory screens for stock adjustments, warehouse storage, order picking and global search.',
+      'Built a full-stack project management module with tasks, expenses and cost tracking, backed by REST APIs and integration tests.',
+      'Developed backend APIs for bulk CSV/Excel import and export with permission checks and error tracking.',
+      'Contributed 180+ Git commits in a multi-developer team using feature branches.',
+    ],
+    facts: ['5 document types, with printable PDFs', 'Bulk CSV and Excel import and export', '180+ Git commits in a multi-developer team'],
+    coverImage: '/projects/crm-erp.webp',
+    technologies: ['Next.js', 'React.js', 'TypeScript', 'Tailwind CSS', 'Node.js', 'Express.js', 'PostgreSQL', 'Sequelize ORM'],
+    layer: 'frontend',
   },
   {
-    id: 'project-02', slug: 'nexflow', title: 'NEXFLOW', category: 'Business management platform',
-    description: 'Orders, stock and staff schedules in one calm workspace for small manufacturers.',
-    coverImage: '/projects/nexflow.webp', year: '2026',
-    technologies: ['TypeScript', 'Node.js', 'PostgreSQL'], services: ['Backend systems', 'API development'],
-    contributors: ['alex-morgan'], concept: true,
+    slug: 'artist-booking',
+    title: 'Artist Booking and Talent Marketplace',
+    category: 'Marketplace',
+    role: 'Full-Stack Developer',
+    period: 'Jul 2026 – Present',
+    description: 'A booking platform that takes 4 user roles from first offer to escrow payment.',
+    highlights: [
+      'Built booking workflows for 4 user roles, covering offers, counter-offers, contracts and escrow payments.',
+      'Implemented in-app, email and push notifications, multi-currency pricing and end-to-end API tests.',
+    ],
+    facts: ['Offers, counter-offers and contracts', 'In-app, email and push notifications', 'Multi-currency pricing'],
+    coverImage: '/projects/artist-booking.webp',
+    technologies: ['Next.js', 'React.js', 'TypeScript', 'Node.js', 'Express.js', 'PostgreSQL', 'AWS S3', 'Firebase'],
+    layer: 'backend',
   },
   {
-    id: 'project-03', slug: 'monarch', title: 'MONARCH', category: 'Corporate website',
-    description: 'A property group told through its buildings, with the paperwork kept one click away.',
-    coverImage: '/projects/monarch.webp', year: '2024',
-    technologies: ['Notion', 'Miro'], services: ['Requirement discovery', 'Delivery management'],
-    contributors: ['jordan-lee'], concept: true,
+    slug: 'workforce-timesheet',
+    title: 'Workforce and Timesheet Platform',
+    category: 'HR and operations',
+    role: 'Full-Stack Developer',
+    period: 'May 2026 – Aug 2026',
+    description: 'Timesheets, onboarding, approvals and invoicing, with a separate view for each role.',
+    highlights: [
+      'Built timesheets, onboarding, approvals and invoicing with separate views for employees, managers and HR.',
+    ],
+    facts: ['Employee view', 'Manager view', 'HR view'],
+    coverImage: '/projects/workforce.webp',
+    technologies: ['Next.js', 'React.js', 'Tailwind CSS', 'Recharts', 'Node.js', 'Express.js', 'PostgreSQL'],
+    layer: 'data',
   },
   {
-    id: 'project-04', slug: 'atelier', title: 'ATELIER', category: 'Brand identity and design',
-    description: 'An identity for a ceramics studio, drawn from the marks fingers leave in clay.',
-    coverImage: '/projects/atelier.webp', year: '2025',
-    technologies: ['Illustrator', 'Figma'], services: ['Branding', 'Visual identity'],
-    contributors: ['sophia-ross'], concept: true,
+    slug: 'corporate-website',
+    title: 'Corporate Website',
+    category: 'Product website',
+    role: 'Frontend Developer',
+    period: 'Nov 2026 – Dec 2026',
+    description: 'Figma designs turned into responsive product pages with a mega-menu.',
+    highlights: ['Translated Figma designs into responsive product pages with a mega-menu navigation system.'],
+    facts: ['Figma to responsive pages', 'Mega-menu navigation system'],
+    coverImage: '/projects/corporate.webp',
+    technologies: ['Next.js', 'React.js', 'Tailwind CSS', 'React Hook Form'],
+    layer: 'frontend',
   },
   {
-    id: 'project-05', slug: 'orbit', title: 'ORBIT', category: 'AI-powered business platform',
-    description: 'An assistant that drafts routine replies and asks a person before sending any of them.',
-    coverImage: '/projects/orbit.webp', year: '2026',
-    technologies: ['Python', 'TypeScript', 'PostgreSQL'], services: ['AI and automation', 'Backend systems'],
-    contributors: ['alex-morgan'], concept: true,
+    slug: 'creative-studio',
+    title: 'Creative Studio Website',
+    category: 'Interactive 3D website',
+    role: 'Frontend Developer',
+    period: '2026',
+    description: 'An interactive site with 3D figures and scroll-driven animations.',
+    highlights: ['Built an interactive site with 3D figures and scroll-driven animations.'],
+    facts: ['3D figures', 'Scroll-driven animations'],
+    coverImage: '/projects/creative-studio.webp',
+    coverIsReal: true,
+    technologies: ['Next.js', 'TypeScript', 'Three.js', 'React Three Fiber', 'GSAP'],
+    layer: 'backend',
   },
   {
-    id: 'project-06', slug: 'evermoment', title: 'EVERMOMENT', category: 'Wedding digital experience',
-    description: 'An invitation, guest list and photo album that grow into one keepsake.',
-    coverImage: '/projects/evermoment.webp', year: '2025',
-    technologies: ['Notion', 'Linear'], services: ['Client relationships', 'Project coordination'],
-    contributors: ['jordan-lee'], concept: true,
-  },
-  {
-    id: 'project-07', slug: 'velora', title: 'VELORA', category: 'Mobile application',
-    description: 'A cycling companion that shows one thing at a time, so eyes stay on the road.',
-    coverImage: '/projects/velora.webp', year: '2025',
-    technologies: ['Figma', 'Principle'], services: ['UI/UX design', 'Digital experiences'],
-    contributors: ['sophia-ross'], concept: true,
-  },
-  {
-    id: 'project-08', slug: 'dataform', title: 'DATAFORM', category: 'Analytics dashboard',
-    description: 'A dashboard that opens with the one number that changed, and why.',
-    coverImage: '/projects/dataform.webp', year: '2025',
-    technologies: ['Python', 'dbt', 'React'], services: ['Data engineering', 'Web development'],
-    contributors: ['alex-morgan'], concept: true,
+    slug: 'library-management',
+    title: 'Library Management System',
+    category: 'Internship project',
+    role: 'Software Engineering Intern',
+    period: 'Jan 2025 – Jul 2025',
+    company: 'Bacancy Technology',
+    description: 'Frontend and full-stack features, and the SQL databases behind them.',
+    highlights: [
+      'Developed frontend and full-stack features, including work on a Library Management System.',
+      'Designed and maintained SQL databases and optimized queries.',
+    ],
+    facts: ['Library Management System features', 'SQL database design and upkeep', 'Query optimization'],
+    coverImage: '/projects/library.webp',
+    technologies: ['.NET', 'Angular', 'React.js', 'SQL'],
+    layer: 'data',
   },
 ]
 

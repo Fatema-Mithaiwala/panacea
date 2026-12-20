@@ -5,7 +5,7 @@ export interface PendulumConfig {
   damping: number
 }
 
-/** In founder order: loose and long, short and tight, settles last. */
+/** Loose and long, short and tight, settles last. */
 export const swings: PendulumConfig[] = [
   { period: 2.7, damping: 1.5 },
   { period: 1.6, damping: 2.6 },

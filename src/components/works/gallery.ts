@@ -26,7 +26,7 @@ export interface Room {
 
 /** Below 1024px the text sits under the cover. Matches the lg layout in Works.tsx. */
 export function measureRoom(width: number, height: number, coverWidth: number, gutter: number): Room {
-  if (width < 1024) return { width, x: width / 2, y: height * 0.41, vanishX: width / 2, vanishY: height * 0.1, coverWidth }
+  if (width < 1024) return { width, x: width / 2, y: height * 0.33, vanishX: width / 2, vanishY: height * 0.1, coverWidth }
   // The right edge of the cover lines up with the page margin.
   return { width, x: width - gutter - coverWidth / 2, y: height * 0.53, vanishX: width * 0.32, vanishY: height * 0.53, coverWidth }
 }
