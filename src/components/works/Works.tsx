@@ -17,7 +17,9 @@ import { measureRoom, placeCover, type Room, STOPS, walk } from './gallery'
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const captionClass =
-  'staged:absolute staged:inset-x-(--edge) staged:top-[53svh] staged:max-lg:bottom-16 staged:max-lg:flex staged:max-lg:max-h-[27rem] staged:max-lg:flex-col staged:max-lg:items-center staged:max-lg:justify-center staged:max-lg:text-center staged:lg:right-auto staged:lg:top-[53%] staged:lg:w-[25vw] staged:lg:max-w-100 staged:lg:-translate-y-1/2'
+  'staged:absolute staged:inset-x-(--edge) staged:top-[53svh] staged:max-lg:bottom-16 staged:max-lg:flex staged:max-lg:max-h-[27rem] staged:max-lg:flex-col staged:max-lg:items-center staged:max-lg:justify-center staged:max-lg:text-center staged:lg:right-auto staged:lg:top-[57%] staged:lg:w-[25vw] staged:lg:max-w-100 staged:lg:-translate-y-1/2'
+const headingClass =
+  'staged:lg:pointer-events-none staged:lg:sticky staged:lg:top-0 staged:lg:z-20 staged:lg:-mb-[100svh] staged:lg:h-svh staged:lg:pt-[max(5.5rem,12svh)] staged:lg:[&_h2]:text-[clamp(2.25rem,3.4vw,4rem)] staged:lg:[&_p]:mt-3 staged:lg:[&_p]:max-w-[25vw] staged:lg:[&_p]:text-base staged:lg:[&>div]:block [@media(max-height:779px)]:staged:lg:[&_p]:hidden'
 const titleClass = 'font-display text-[clamp(1.75rem,2.7vw,3.25rem)] short:text-[1.375rem] leading-[1.15] font-light'
 const frameClass =
   'relative aspect-4/3 border-6 border-obsidian bg-deep-black outline outline-line-strong staged:absolute staged:top-0 staged:left-0 staged:w-(--cover) staged:opacity-0 staged:will-change-transform lg:border-8'
@@ -119,12 +121,13 @@ export function Works() {
   const reach = (stop: number) => (active === stop ? '' : 'staged:pointer-events-none')
 
   return (
-    <section id="projects" aria-labelledby="projects-title" className="bg-deep-black pt-20 lg:pt-36">
-      <div className="gutter">
+    <section id="projects" aria-labelledby="projects-title" className="bg-deep-black pt-20 lg:pt-36 staged:lg:pt-0">
+      {/* Wide screens: the heading stands in the gallery itself, above the project text, and leaves with it. */}
+      <div className={`gutter ${headingClass}`}>
         <SectionHeading id="projects-title" title={site.works.title} copy={site.works.copy} />
       </div>
 
-      <div ref={runway} className="mt-12 staged:mt-4 staged:h-[660svh]">
+      <div ref={runway} className="mt-12 staged:mt-4 staged:h-[660svh] staged:lg:mt-0">
         <div
           ref={screen}
           className="px-(--edge) [--cover:min(80vw,40svh)] [--edge:max(6vw,calc(50vw-720px))] lg:[--cover:min(45vw,46rem,80svh)] staged:sticky staged:top-0 staged:h-svh staged:overflow-hidden staged:px-0"
@@ -160,10 +163,19 @@ export function Works() {
                       </Link>
                     </h3>
                     <p className="mt-2 text-stone-gray max-lg:text-sm">
-                      <span>{[project.role, project.company].filter(Boolean).join(', ')}</span>
-                      <span className="block">{project.period}</span>
+                      {project.role}
+                      {project.company && (
+                        <>
+                          <span className="lg:hidden">, {project.company}</span>
+                          <span className="max-lg:hidden">
+                            <br />
+                            {project.company}, {project.period}
+                          </span>
+                        </>
+                      )}
+                      <span className={`block ${project.company ? 'lg:hidden' : ''}`}>{project.period}</span>
                     </p>
-                    <p className="mt-4 max-w-md leading-relaxed text-balance short:mt-3 short:text-[0.9375rem] lg:text-lg">{project.description}</p>
+                    <p className="mt-4 max-w-md leading-relaxed max-lg:text-balance short:mt-3 short:text-[0.9375rem] lg:text-lg">{project.description}</p>
                     {/* Phones have room here, and no second column to look at */}
                     <ul className="mt-4 space-y-1 text-[0.9375rem] text-(--accent) short:mt-3 lg:hidden [@media(max-height:699px)]:hidden">
                       {project.facts.map((fact) => (

@@ -5,6 +5,7 @@ import { useRef } from 'react'
 import { type EducationItem, education, experience } from '@/data/resume'
 import { AnimatedNumber } from './AnimatedNumber'
 import { JobRecord } from './JobRecord'
+import { WorkList } from './WorkList'
 
 /** A row on phones, a column from 768px. */
 function Score({ item }: { item: EducationItem }) {
@@ -22,7 +23,7 @@ function Score({ item }: { item: EducationItem }) {
         <span className={`block h-full origin-left bg-sand-touch transition-transform duration-1000 ease-standard motion-reduce:transition-none ${active ? '' : 'scale-x-0'}`} />
       </span>
       <div className="max-md:text-sm min-[360px]:max-md:text-[0.9375rem]">
-        <h4 className="text-[0.9375rem] leading-snug md:mt-5 md:text-lg">{item.degree}</h4>
+        <h4 className="text-[0.9375rem] leading-snug md:mt-5 md:text-lg md:leading-7 lg:text-balance">{item.degree}</h4>
         <p className="mt-0.5 text-stone-gray md:mt-1">{item.institution}</p>
         <p className="text-stone-gray md:mt-1">{item.period}</p>
       </div>
@@ -30,15 +31,18 @@ function Score({ item }: { item: EducationItem }) {
   )
 }
 
-/** The detail behind the timeline: each job on its own screen, then every qualification on one. */
+/** The detail behind the timeline: each job, then every qualification. On phones each holds one screen. */
 export function ExperienceRecords() {
   return (
     <div className="bg-deep-black">
-      {experience.map((job, i) => (
-        <JobRecord key={job.id} job={job} title={i === 0 ? 'Work' : undefined} />
-      ))}
+      <WorkList />
+      <div className="lg:hidden">
+        {experience.map((job, i) => (
+          <JobRecord key={job.id} job={job} title={i === 0 ? 'Work' : undefined} />
+        ))}
+      </div>
 
-      <div className="gutter flex min-h-svh flex-col justify-center pt-16 pb-5">
+      <div className="gutter flex min-h-svh flex-col justify-center pt-16 pb-5 lg:block lg:min-h-0 lg:pt-0 lg:pb-40">
         <h3 className="font-display text-3xl font-light lg:text-5xl">Education</h3>
         <ul className="mt-6 grid gap-5 min-[360px]:mt-8 min-[360px]:gap-8 md:mt-12 md:grid-cols-3 lg:mt-16 lg:gap-14">
           {education.map((item) => (

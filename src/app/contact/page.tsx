@@ -14,9 +14,9 @@ export default function ContactPage() {
   return (
     <>
       <Header />
-      <main className="gutter grid min-h-svh content-center pt-20 pb-6 lg:pt-28 lg:pb-12">
+      <main className="gutter grid min-h-svh content-center pt-20 pb-6 lg:pt-36 lg:pb-24">
         <ContactPanel>
-          <h1 className="font-display max-lg:text-center text-(length:--text-display) leading-[1.08] font-light tracking-[0.02em]">{site.contact.title}</h1>
+          <h1 className="font-display max-lg:text-center lg:mb-8 text-(length:--text-display) leading-[1.08] font-light tracking-[0.02em]">{site.contact.title}</h1>
         </ContactPanel>
       </main>
       <Footer />

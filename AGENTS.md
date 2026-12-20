@@ -58,8 +58,9 @@ Run lint and build before calling a change finished, then go through the "After 
 - The knot in `Contact` is drawn by `src/lib/threads.ts`, which also holds the thread colors.
 - Phones get the same scenes as desktop, at the user's request: most visitors are on one. Never simplify a section there. Pointer effects follow a finger through `followPointer()` in `src/lib/pointer.ts`. Check 320px to 430px wide, and short heights.
 - `Journey` is scroll-driven: the section holds the screen (runway `staged:h-[360svh]`, media query in the component must match) while scrolling moves a point of light along the line of five steps, resting on each (its outlined year fills ice blue, a ring breathes on its dot, a soft spotlight sits behind it and the other steps dim). The page moves on only after the last step. On narrow screens the line runs down with all five steps on one screen; the user rejected one large step at a time. No images or 3D: the user rejected threads, a lamp, a 3D sculpture and a camera move here.
-- `portfolio/JobRecord.tsx` holds one screen per job, same `staged` query, and opens one achievement at a time.
-- Sections should fit one screen, phones included: the user has asked for this in About, Education and Contact.
+- Desktop and phone designs are separate: a request about one must not change the other, at the user's instruction. Use `max-lg:` and `lg:` for it.
+- Work has two versions: `WorkList.tsx` from 1024px, a list that scrolls past, and `JobRecord.tsx` below it, one screen per job that opens one achievement at a time.
+- About fits one screen on desktop. On phones Education and Contact do too.
 - `Skills` is scroll-driven: progress 0 to 100 drives both the text timeline and the 3D, with shared timings in `morph.ts`. Its media query and the `staged` variant in `globals.css` must match. Stills of each step are in `public/skills/`.
 - `Works` is a scroll-driven corridor. `works/gallery.ts` places the covers in one straight row, so change positions there. Keep it orderly: text left, covers right, vertical threads. It uses the same `staged` variant as `Skills`. Covers grow into project pages with React's `ViewTransition`; the names in `Works.tsx` and `work/[slug]/page.tsx` must match.
 - Project covers are illustrations and are labelled so on the project page, except where `coverIsReal` is set.

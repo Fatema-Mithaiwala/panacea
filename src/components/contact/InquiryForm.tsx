@@ -8,7 +8,7 @@ import { Sent } from './Sent'
 
 /** One open line to write on. It turns ice blue while in use. */
 const field =
-  'block w-full border-b border-steel-blue bg-transparent py-1.5 font-display text-lg font-light text-bone outline-none transition-[border-color,box-shadow] duration-250 placeholder:text-steel-blue hover:border-stone-gray focus:border-ice-blue focus:shadow-[0_1px_0_var(--color-ice-blue)] aria-invalid:border-error lg:mt-1 lg:text-xl'
+  'block w-full border-b border-steel-blue bg-transparent py-1.5 font-display text-lg font-light text-bone outline-none transition-[border-color,box-shadow] duration-250 placeholder:text-steel-blue hover:border-stone-gray focus:border-ice-blue focus:shadow-[0_1px_0_var(--color-ice-blue)] aria-invalid:border-error lg:mt-1 lg:py-3 lg:text-2xl'
 
 /** On phones the label sits on the line, beside what is typed. */
 const line = 'group max-sm:grid max-sm:grid-cols-[4rem_minmax(0,1fr)] max-sm:items-baseline max-sm:[&>p]:col-start-2'
@@ -23,7 +23,7 @@ const FIELDS = ['name', 'email', 'topic', 'message'] as const
 function ErrorText({ id, children }: { id: string; children?: string }) {
   return (
     // Always takes up its line, so nothing moves under the pointer when an error appears.
-    <p id={id} className="min-h-5 text-sm text-error lg:mt-1">
+    <p id={id} className="min-h-5 text-sm text-error lg:mt-2">
       {children}
     </p>
   )
@@ -97,7 +97,7 @@ export function InquiryForm() {
       onSubmit={submit}
       onBlur={(event) => check(event.target, false)}
       onChange={(event) => check(event.target, true)}
-      className="grid gap-x-10 gap-y-1 sm:grid-cols-2 lg:gap-y-3"
+      className="grid gap-x-10 gap-y-1 sm:grid-cols-2 lg:gap-y-5"
     >
       <div className={line}>
         <label htmlFor="name" className="text-stone-gray transition-colors duration-180 group-focus-within:text-ice-blue">Name</label>
@@ -115,7 +115,7 @@ export function InquiryForm() {
           {site.contact.topics.map((topic, i) => (
             <label
               key={topic}
-              className="flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-line-strong px-2 text-[0.8125rem] whitespace-nowrap min-[360px]:text-sm sm:px-5 lg:min-h-11 lg:text-base transition-colors duration-180 hover:border-ice-blue has-checked:border-ice-blue has-checked:bg-ice-blue/12 has-checked:text-ice-blue has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-ice-blue"
+              className="flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-line-strong px-2 text-[0.8125rem] whitespace-nowrap min-[360px]:text-sm sm:px-5 lg:min-h-11 lg:text-base transition-colors duration-180 hover:border-ice-blue has-checked:border-ice-blue has-checked:bg-ice-blue/12 has-checked:text-ice-blue lg:px-5 lg:has-checked:bg-ice-blue lg:has-checked:text-black-basalt has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-ice-blue"
             >
               <input type="radio" name="topic" value={topic} defaultChecked={i === 0} className="sr-only" />
               {topic}
@@ -126,7 +126,7 @@ export function InquiryForm() {
       </fieldset>
       <div className="group sm:col-span-2">
         <label htmlFor="message" className="text-stone-gray transition-colors duration-180 group-focus-within:text-ice-blue">Message</label>
-        <textarea id="message" name="message" rows={2} required maxLength={LIMITS.message} onInput={(event) => setLength(event.currentTarget.value.length)} aria-invalid={!!errors.message} aria-describedby="message-error" className={`${field} field-sizing-content max-h-40 min-h-15 lg:min-h-28 resize-none leading-relaxed`} />
+        <textarea id="message" name="message" rows={2} required maxLength={LIMITS.message} onInput={(event) => setLength(event.currentTarget.value.length)} aria-invalid={!!errors.message} aria-describedby="message-error" className={`${field} field-sizing-content max-h-40 min-h-15 lg:max-h-96 lg:min-h-32 resize-none leading-relaxed`} />
         <div className="flex justify-between gap-6">
           <ErrorText id="message-error">{errors.message}</ErrorText>
           {length > NEARLY_FULL && <p className="mt-2 text-sm whitespace-nowrap text-stone-gray">{LIMITS.message - length} characters left</p>}

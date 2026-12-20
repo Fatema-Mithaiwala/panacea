@@ -10,7 +10,7 @@ const links: { name: ContactIconName; href: string; target?: string; rel?: strin
   { name: 'Resume', href: site.resume.href, download: true },
 ]
 
-const row = 'grid min-h-12 grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center border-b border-line-strong'
+const row = 'grid min-h-14 grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center border-b border-line-strong'
 const action = 'text-sm text-ice-blue transition-colors duration-250 group-hover/row:text-bone'
 
 /**
@@ -22,7 +22,7 @@ export function ContactPanel({ children }: { children?: ReactNode }) {
     <div className="group/panel grid gap-5 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-8">
       <div className="group-has-data-sent/panel:hidden min-w-0 lg:col-span-4">
         {children}
-        <p className="mt-1 text-[0.9375rem] text-stone-gray max-lg:text-center lg:mt-5 lg:max-w-sm lg:text-lg [@media(max-height:639px)]:max-lg:hidden">{site.contact.copy}</p>
+        <p className="mt-1 text-[0.9375rem] text-stone-gray max-lg:text-center lg:mt-0 lg:max-w-sm lg:font-display lg:text-3xl lg:leading-snug lg:font-light lg:text-bone [@media(max-height:639px)]:max-lg:hidden">{site.contact.copy}</p>
       </div>
       <div className="relative min-w-0 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:group-has-data-sent/panel:col-span-12 lg:group-has-data-sent/panel:col-start-1">
         <InquiryForm />
